@@ -1,3 +1,5 @@
+import random
+
 from Books.Bases.auth_base import AuthBase
 from LoggingHelper.logging_helper import insert_log, ErrorTypes
 import asyncio
@@ -5,12 +7,15 @@ import hashlib
 import sys
 from camoufox.async_api import AsyncCamoufox
 
+from Utils.request_caller import PredefinedProxy
+
 
 class DraftkingsAuth(AuthBase):
     def __init__(self):
         self.cookie_list = []
-        self.count = 25
-        self.pages = 10
+        self.count = 10
+        self.pages = 5
+        self.proxies = PredefinedProxy.PROXY_CHEAP_RESIDENTIAL_PROXIES.value
         self.mode = "virtual" if sys.platform.startswith("linux") else False
         self.base_url = "https://myaccount.draftkings.com/auth/login"
         super().__init__(book_name="draftkings", category="sgp", precalculated_additional_time=0)
@@ -23,8 +28,11 @@ class DraftkingsAuth(AuthBase):
             return await route.abort()
         await route.continue_()
 
-    async def worker(self, browser):
-        context = await browser.new_context()
+    async def worker(self, browser, proxy):
+        creds, server = proxy.split("@")
+        user, pw = creds.split(":")
+        context = await browser.new_context(proxy={"server": f"http://{server}", "username": user, "password": pw})
+
         await context.route("**/*", self.block)
         page = await context.new_page()
         failures = 0
@@ -61,8 +69,16 @@ class DraftkingsAuth(AuthBase):
         return hashlib.md5(cookie["cookie_str"].encode()).hexdigest()[:12]
 
     async def run_auth(self) -> bool:
+        proxies = self.proxies[:]
+        random.shuffle(proxies)
+
+        def proxy_for(i):
+            if not proxies:
+                return None
+            return proxies[i % len(proxies)]
+
         async with AsyncCamoufox(headless=self.mode, block_images=True, i_know_what_im_doing=True) as browser:
-            await asyncio.gather(*(self.worker(browser) for _ in range(self.pages)))
+            await asyncio.gather(*(self.worker(browser, proxy_for(i)) for i in range(self.pages)))
             for cookie in self.cookie_list:
                 await self.store_data(
                     key_name=f"draftking_cookie:{self._cookie_id(cookie)}",
