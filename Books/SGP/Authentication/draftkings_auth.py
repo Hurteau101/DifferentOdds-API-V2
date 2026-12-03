@@ -13,7 +13,7 @@ from Utils.request_caller import PredefinedProxy
 class DraftkingsAuth(AuthBase):
     def __init__(self):
         self.cookie_list = []
-        self.count = 10
+        self.count = 20
         self.pages = 2
         self.proxies = PredefinedProxy.PROXY_CHEAP_RESIDENTIAL_PROXIES.value
         self.mode = "virtual" if sys.platform.startswith("linux") else False
