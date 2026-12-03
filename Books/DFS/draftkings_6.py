@@ -276,88 +276,90 @@ class DraftKingsPickSix(DFSBookBase):
                 headers=self.book_data.headers,
             )
 
-            if not api_league_keys:
-                insert_log(
-                    book_name=self.book_data.title,
-                    error_type=ErrorTypes.API_NO_DATA,
-                    error_message="No API league ids data found"
-                )
-                return None
+            print(api_league_keys)
 
-            league_keys = self._extract_league_keys(api_league_keys)
-
-            league_results = await asyncio.gather(*[
-                self.api_caller(
-                    session=session,
-                    url=self.book_data.url.get("league_data_url").format(
-                        league_key=league_key,
-                        sport_key=league_key
-                    ),
-                    method=self.book_data.method,
-                    headers=self.book_data.headers,
-                )
-                for league_key in league_keys
-            ])
-
-            if not league_results:
-                insert_log(
-                    book_name=self.book_data.title,
-                    error_type=ErrorTypes.API_NO_DATA,
-                    error_message="No API league data found"
-                )
-                return None
-
-            team_mapping = await self._get_team_game_ids(league_results=league_results)
-            league_ids = list(team_mapping.keys())
-
-            market_results = await asyncio.gather(*[
-                self.api_caller(
-                    session=session,
-                    url=self.book_data.url.get("main_market_url").format(league_id=league),
-                    method=self.book_data.method,
-                    headers=self.book_data.headers,
-                )
-                for league in league_ids
-            ])
-
-            if not market_results:
-                insert_log(
-                    book_name=self.book_data.title,
-                    error_type=ErrorTypes.API_NO_DATA,
-                    error_message="No API market data found"
-                )
-                return None
-
-            picksix_data = []
-
-            for league_id, market in zip(league_ids, market_results):
-                mapped_data = team_mapping.get(league_id)
-                data = await self._extract_game_data(
-                    league_id=league_id,
-                    mapping_data=mapped_data,
-                    results=market,
-                    session=session
-                )
-
-                if data:
-                    picksix_data.extend(data)
-
-            if not picksix_data:
-                insert_log(
-                    book_name=self.book_data.title,
-                    error_type=ErrorTypes.NO_EXTRACTION_DATA,
-                    error_message="No event data found"
-                )
-                return None
-
-            await self.store_data(
-                data_to_store=picksix_data,
-                key_name=self.book_data.name,
-                wrapped_data=True,
-            )
-
-            await self.flush_unmapped()
-            return picksix_data
+            # if not api_league_keys:
+            #     insert_log(
+            #         book_name=self.book_data.title,
+            #         error_type=ErrorTypes.API_NO_DATA,
+            #         error_message="No API league ids data found"
+            #     )
+            #     return None
+            #
+            # league_keys = self._extract_league_keys(api_league_keys)
+            #
+            # league_results = await asyncio.gather(*[
+            #     self.api_caller(
+            #         session=session,
+            #         url=self.book_data.url.get("league_data_url").format(
+            #             league_key=league_key,
+            #             sport_key=league_key
+            #         ),
+            #         method=self.book_data.method,
+            #         headers=self.book_data.headers,
+            #     )
+            #     for league_key in league_keys
+            # ])
+            #
+            # if not league_results:
+            #     insert_log(
+            #         book_name=self.book_data.title,
+            #         error_type=ErrorTypes.API_NO_DATA,
+            #         error_message="No API league data found"
+            #     )
+            #     return None
+            #
+            # team_mapping = await self._get_team_game_ids(league_results=league_results)
+            # league_ids = list(team_mapping.keys())
+            #
+            # market_results = await asyncio.gather(*[
+            #     self.api_caller(
+            #         session=session,
+            #         url=self.book_data.url.get("main_market_url").format(league_id=league),
+            #         method=self.book_data.method,
+            #         headers=self.book_data.headers,
+            #     )
+            #     for league in league_ids
+            # ])
+            #
+            # if not market_results:
+            #     insert_log(
+            #         book_name=self.book_data.title,
+            #         error_type=ErrorTypes.API_NO_DATA,
+            #         error_message="No API market data found"
+            #     )
+            #     return None
+            #
+            # picksix_data = []
+            #
+            # for league_id, market in zip(league_ids, market_results):
+            #     mapped_data = team_mapping.get(league_id)
+            #     data = await self._extract_game_data(
+            #         league_id=league_id,
+            #         mapping_data=mapped_data,
+            #         results=market,
+            #         session=session
+            #     )
+            #
+            #     if data:
+            #         picksix_data.extend(data)
+            #
+            # if not picksix_data:
+            #     insert_log(
+            #         book_name=self.book_data.title,
+            #         error_type=ErrorTypes.NO_EXTRACTION_DATA,
+            #         error_message="No event data found"
+            #     )
+            #     return None
+            #
+            # await self.store_data(
+            #     data_to_store=picksix_data,
+            #     key_name=self.book_data.name,
+            #     wrapped_data=True,
+            # )
+            #
+            # await self.flush_unmapped()
+            # return picksix_data
 
 if __name__ == "__main__":
     ud = DraftKingsPickSix()
