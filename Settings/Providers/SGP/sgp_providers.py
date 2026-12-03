@@ -171,7 +171,7 @@ SGP_PROVIDERS = [
             file_name="draftkings_auth",
             ap_scheduler=APSchedulerDetails(
                 job_id="sgp_draftkings_auth",
-                interval=7200,
+                interval=120,
                 name="SGP Draftkings Auth",
             )
         ),
