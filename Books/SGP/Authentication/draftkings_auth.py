@@ -27,14 +27,18 @@ class DraftkingsAuth(AuthBase):
         context = await browser.new_context()
         await context.route("**/*", self.block)
         page = await context.new_page()
+        failures = 0
 
         while len(self.cookie_list) < self.count:
             await context.clear_cookies()
             try:
                 await page.goto(self.base_url, wait_until="commit", timeout=15000)
             except Exception as e:
-                print(f"goto failed: {e.__class__.__name__}, retrying in 5s")
-                await asyncio.sleep(5)
+                failures += 1
+                print(f"goto failed: {e.__class__.__name__} ({failures}/5)")
+                if failures >= 5:
+                    break
+                await asyncio.sleep(5 * failures)
                 continue
 
             for i in range(50):
