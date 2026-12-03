@@ -146,7 +146,7 @@ SGP_PROVIDERS = [
         title="DraftKings",
         name="draftkings",
         url={
-            "main_url": "https://gaming-us-va.draftkings.com/api/wager/v1/calculateBets"
+            "main_url": "https://gaming-ca-on.draftkings.com/api/wager/v1/calculateBets"
         },
         regex={
             "outcome_id": r"outcomes=([^\s]+)",
@@ -162,6 +162,19 @@ SGP_PROVIDERS = [
         is_active=True,
         class_name="DraftkingsSGP",
         file_name="draftkings_sgp",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=True,
+            auth_redis_key="draftkings_auth",
+            base_file_path=SGPProvider.base_file_path,
+            class_name="DraftkingsAuth",
+            file_name="draftkings_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sgp_draftkings_auth",
+                interval=7200,
+                name="SGP Draftkings Auth",
+            )
+        ),
     ),
     SGPProvider(
         title="HardRock",

@@ -1,0 +1,82 @@
+from Books.Bases.auth_base import AuthBase
+from LoggingHelper.logging_helper import insert_log, ErrorTypes
+import asyncio
+import hashlib
+import sys
+from camoufox.async_api import AsyncCamoufox
+
+
+class DraftkingsAuth(AuthBase):
+    def __init__(self):
+        self.cookie_list = []
+        self.count = 2
+        self.pages = 2
+        self.mode = "virtual" if sys.platform.startswith("linux") else False
+        self.base_url = "https://myaccount.draftkings.com/auth/login"
+        super().__init__(book_name="draftkings", category="sgp", precalculated_additional_time=0)
+
+    async def block(self, route):
+        req = route.request
+        if req.resource_type in ("image", "media", "font", "stylesheet"):
+            return await route.abort()
+        if "draftkings.com" not in req.url:
+            return await route.abort()
+        await route.continue_()
+
+    async def worker(self, browser):
+        context = await browser.new_context()
+        await context.route("**/*", self.block)
+        page = await context.new_page()
+
+        while len(self.cookie_list) < self.count:
+            await context.clear_cookies()
+            try:
+                await page.goto(self.base_url, wait_until="commit", timeout=15000)
+            except Exception as e:
+                print(f"goto failed: {e.__class__.__name__}, retrying in 5s")
+                await asyncio.sleep(5)
+                continue
+
+            for i in range(50):
+                await page.mouse.move(200 + i * 7, 300 + i * 3)
+                await page.wait_for_timeout(100)
+                cookies = await context.cookies()
+                abck = next((c["value"] for c in cookies if c["name"] == "_abck"), "")
+                if "~0~" in abck:
+                    if len(self.cookie_list) < self.count:
+                        ua = await page.evaluate("navigator.userAgent")
+                        cookie_str = "; ".join(f"{c['name']}={c['value']}" for c in cookies)
+                        self.cookie_list.append({"cookie_str": cookie_str, "ua": ua})
+
+                        print(f"got {len(self.cookie_list)}")
+                    break
+
+        await context.close()
+
+    def _cookie_id(self, cookie):
+        return hashlib.md5(cookie["cookie_str"].encode()).hexdigest()[:12]
+
+    async def run_auth(self) -> bool:
+        async with AsyncCamoufox(headless=self.mode, block_images=True, i_know_what_im_doing=True) as browser:
+            await asyncio.gather(*(self.worker(browser) for _ in range(self.pages)))
+            for cookie in self.cookie_list:
+                await self.store_data(
+                    key_name=f"draftking_cookie:{self._cookie_id(cookie)}",
+                    data_to_store=cookie,
+                    expiration_time=3600
+                )
+
+            if not self.cookie_list:
+                insert_log(
+                    book_name=self.book_data.title,
+                    error_type=ErrorTypes.AUTH,
+                    error_message="Could not extract any cookies"
+                )
+
+                return False
+
+            return True
+
+if __name__ == "__main__":
+    dk_auth = DraftkingsAuth()
+    asyncio.run(dk_auth.run_auth())
