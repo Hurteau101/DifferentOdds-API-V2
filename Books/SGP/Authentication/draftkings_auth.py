@@ -14,7 +14,7 @@ class DraftkingsAuth(AuthBase):
     def __init__(self):
         self.cookie_list = []
         self.count = 10
-        self.pages = 5
+        self.pages = 2
         self.proxies = PredefinedProxy.PROXY_CHEAP_RESIDENTIAL_PROXIES.value
         self.mode = "virtual" if sys.platform.startswith("linux") else False
         self.base_url = "https://myaccount.draftkings.com/auth/login"
