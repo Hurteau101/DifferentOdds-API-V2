@@ -9,7 +9,7 @@ from camoufox.async_api import AsyncCamoufox
 class DraftkingsAuth(AuthBase):
     def __init__(self):
         self.cookie_list = []
-        self.count = 50
+        self.count = 25
         self.pages = 10
         self.mode = "virtual" if sys.platform.startswith("linux") else False
         self.base_url = "https://myaccount.draftkings.com/auth/login"
