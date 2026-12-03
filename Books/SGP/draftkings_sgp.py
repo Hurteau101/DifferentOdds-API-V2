@@ -53,7 +53,7 @@ class DraftkingsSGP(SGPBookBase):
                     'Sec-Fetch-Site': 'same-site',
                     'Priority': 'u=4',
                     "User-Agent": ua,
-                    "Cookie": cookie_str,
+                    # "Cookie": cookie_str,
                 },
                 json={
                     "oddsStyle": "american",

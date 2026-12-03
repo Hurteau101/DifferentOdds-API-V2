@@ -159,7 +159,7 @@ SGP_PROVIDERS = [
               'Content-Type': 'application/json',
         },
         method="POST",
-        is_active=False,
+        is_active=True,
         class_name="DraftkingsSGP",
         file_name="draftkings_sgp",
         auth_job_dict=AuthJobDict(
