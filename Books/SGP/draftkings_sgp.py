@@ -64,9 +64,9 @@ class DraftkingsSGP(SGPBookBase):
 
             status_code = api_data.get("status_code", '')
 
-            if status_code == 403:
-                await self.auth_redis_manager.delete_keys(keys=[key])
-                continue
+            # if status_code == 403:
+            #     await self.auth_redis_manager.delete_keys(keys=[key])
+            #     continue
 
             if not api_data:
                 return None
