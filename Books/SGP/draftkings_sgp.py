@@ -1,4 +1,7 @@
 import asyncio
+import json
+import time
+
 from curl_cffi import AsyncSession as CurlAsyncSession
 from Books.Bases.sgp_base import SGPBookBase
 
@@ -20,6 +23,9 @@ class DraftkingsSGP(SGPBookBase):
         for key in keys:
             cookie = await self.auth_redis_manager.get_data(key)
             if not cookie:
+                continue
+
+            if cookie.get("cooldown_until", 0) > time.time():
                 continue
 
             cookie_str = cookie.get("cookie_str")
@@ -53,7 +59,7 @@ class DraftkingsSGP(SGPBookBase):
                     'Sec-Fetch-Site': 'same-site',
                     'Priority': 'u=4',
                     "User-Agent": ua,
-                    # "Cookie": cookie_str,
+                    "Cookie": cookie_str,
                 },
                 json={
                     "oddsStyle": "american",
@@ -62,14 +68,13 @@ class DraftkingsSGP(SGPBookBase):
                 return_failed_status=True,
             )
 
-            status_code = api_data.get("status_code", '')
-
-            # if status_code == 403:
-            #     await self.auth_redis_manager.delete_keys(keys=[key])
-            #     continue
-
             if not api_data:
                 return None
+
+            if api_data.get("status_code") == 403:
+                cookie["cooldown_until"] = time.time() + 1800
+                await self.auth_redis_manager.redis_client.set(key, json.dumps(cookie), keepttl=True)
+                continue
 
             if api_data and isinstance(api_data, dict):
                 if not api_data.get("combinabilityRestrictions"):
@@ -83,6 +88,9 @@ class DraftkingsSGP(SGPBookBase):
                                 american_odds=str(sgp_bet.get("displayOdds")).replace("−", "-"),
                                 decimal_odds=None
                             )
+
+                return None
+
         return None
 
 if __name__ == "__main__":

@@ -158,6 +158,7 @@ SGP_PROVIDERS = [
               'Accept': 'application/json',
               'Content-Type': 'application/json',
         },
+        curl_impersonation="firefox133",
         method="POST",
         is_active=True,
         class_name="DraftkingsSGP",
