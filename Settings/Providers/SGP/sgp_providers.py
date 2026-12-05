@@ -39,6 +39,19 @@ SGP_PROVIDERS = [
         is_active=True,
         class_name="FanduelSGP",
         file_name="fanduel_sgp",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=True,
+            auth_redis_key="fanduel_auth",
+            base_file_path=SGPProvider.base_file_path,
+            class_name="FanduelAuth",
+            file_name="fanduel_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sgp_fanduel_auth",
+                interval=120,
+                name="SGP Fanduel Auth",
+            )
+        ),
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
             job_active=True,
