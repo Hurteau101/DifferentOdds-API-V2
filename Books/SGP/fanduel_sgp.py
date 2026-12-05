@@ -33,8 +33,6 @@ class FanduelSGP(SGPBookBase):
             json=payload,
         )
 
-        print(api_data)
-
         if not api_data:
             return None
 
@@ -100,14 +98,14 @@ if __name__ == "__main__":
     async def main():
         async with CurlAsyncSession(impersonate="safari15_5") as session:
             sgp_data = {'book_name': 'fanduel', 'links': [
-                    "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.630687897&selectionId=61967224",
-                    "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.630687860&selectionId=76027865",
+                "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.631125034&selectionId=7017911",
+                    "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.631125028&selectionId=83920082",
                 ]
             }
 
             book = FanduelSGP(sgp_data=sgp_data)
             data = await book.run_book(session=session)
-            print(data)
+
 
     asyncio.run(main())
 

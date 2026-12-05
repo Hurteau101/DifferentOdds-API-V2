@@ -21,7 +21,8 @@ SGP_PROVIDERS = [
         title="FanDuel Sportsbook",
         name="fanduel",
         url={
-            "sgp_url": "https://sib.nj.sportsbook.fanduel.com/api/sports/fixedodds/transactional/v1/implyBets"
+            # "sgp_url": "https://sib.nj.sportsbook.fanduel.com/api/sports/fixedodds/transactional/v1/implyBets"
+            "sgp_url": "https://sib.ab.sportsbook.fanduel.ca/api/sports/fixedodds/transactional/v1/implyBets"
 
         },
         regex={
