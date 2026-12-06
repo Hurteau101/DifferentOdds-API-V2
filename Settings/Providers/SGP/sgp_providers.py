@@ -74,7 +74,7 @@ SGP_PROVIDERS = [
                 "additional_id_url": "https://api.sportsbook.fanduel.com/sbapi/content-managed-page"
             },
             headers={
-                'X-Sportsbook-Region': 'NJ',
+                'X-Sportsbook-Region': 'AB',
             },
             method="GET",
         )
