@@ -105,6 +105,7 @@ if __name__ == "__main__":
 
             book = FanduelSGP(sgp_data=sgp_data)
             data = await book.run_book(session=session)
+            print(data)
 
     asyncio.run(main())
 
