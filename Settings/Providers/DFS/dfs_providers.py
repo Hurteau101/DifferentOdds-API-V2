@@ -104,11 +104,18 @@ DFS_PROVIDERS = [
         title="ParlayPlay",
         name="parlayplay",
         url={
-            "main_url": "http://45.61.52.251:8000/parlayplay?sport={sport}&league={league}&period={period}",
-            "league_url": "http://45.61.52.251:8000/parlayplay/leagues"
+            "main_url": "https://parlayplay.io/api/v1/crossgame/offering/"
+            # "main_url": "http://45.61.52.251:8000/parlayplay?sport={sport}&league={league}&period={period}",
+            # "league_url": "http://45.61.52.251:8000/parlayplay/leagues"
+        },
+        headers={
+            "X-Requested-With": "XMLHttpRequest",
+            "X-Parlay-Request": "1",
+            "X-ParlayPlay-Platform": "web",
+            "X-ParlayPlay-Native-Platform": "web",
         },
         method="GET",
-        is_active=False,
+        is_active=True,
         class_name="Parlayplay",
         file_name="parlayplay",
     ),
