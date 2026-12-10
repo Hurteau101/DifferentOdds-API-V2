@@ -71,6 +71,7 @@ class Drafters(DFSBookBase):
     async def run_book(self) -> list | None:
         async with CurlAsyncSession(impersonate=self.impersonate) as session:
             api_data = await self.api_caller(
+                use_proxy=True,
                 session=session,
                 url=self.book_data.url.get("main_url"),
                 method=self.book_data.method,
@@ -86,6 +87,7 @@ class Drafters(DFSBookBase):
                 return None
 
             league_data = await self.api_caller(
+                use_proxy=True,
                 session=session,
                 url=self.book_data.url.get("alternate_url"),
                 method=self.book_data.method,
