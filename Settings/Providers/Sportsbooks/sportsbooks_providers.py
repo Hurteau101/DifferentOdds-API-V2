@@ -256,6 +256,20 @@ SPORTSBOOKS_PROVIDERS = [
         class_name="Buckeye1",
         file_name="buckeye_1",
         ),
+
+        SportsbooksProvider(
+            title="BetBuilder",
+            name="bet_builder",
+            url={
+                "main_url": "https://ppm.sportswidgets.pro"
+            },
+            headers={},
+            method="POST",
+            is_active=False,
+            class_name="betbuilder",
+            file_name="bet_builder",
+        ),
+
         # BaseProvider(
         #     title="Prop Builder",
         #     name="prop_builder",
