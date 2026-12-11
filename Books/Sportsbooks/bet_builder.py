@@ -19,17 +19,17 @@ class BetBuilder(SportsbooksBookBase):
         "College Basketball": ("102", "6", "7"),  # 21
         "Women's College BB": ("2", "6", "19"),  # 2
         "NHL": ("4", "213", "10"),  # 17
-        "Euroleague": ("2", "4", "42"),  # 15
-        "Premier League": ("5", "68", "122"),  # 20
-        "La Liga": ("5", "25", "2332"),  # 20
-        "Serie A": ("5", "16", "178"),  # 20
-        "Bundesliga": ("5", "29", "30"),  # 18
-        "Ligue 1": ("5", "7", "130"),  # 18
-        "Champions League": ("5", "398", "39"),  # 18
-        "MLS": ("5", "6", "22"),  # 2
+        # "Euroleague": ("2", "4", "42"),  # 15
+        # "Premier League": ("5", "68", "122"),  # 20
+        # "La Liga": ("5", "25", "2332"),  # 20
+        # "Serie A": ("5", "16", "178"),  # 20
+        # "Bundesliga": ("5", "29", "30"),  # 18
+        # "Ligue 1": ("5", "7", "130"),  # 18
+        # "Champions League": ("5", "398", "39"),  # 18
+        # "MLS": ("5", "6", "22"),  # 2
         "UFC": ("6", "462", "625"),  # 2
-        "UFC 335": ("6", "462", "71472"),  # 13
-        "Boxing": ("6", "4", "10036"),  # 38
+        # "UFC 335": ("6", "462", "71472"),  # 13
+        # "Boxing": ("6", "4", "10036"),  # 38
     }
 
     LEAGUE_MARKETS = {
@@ -40,9 +40,9 @@ class BetBuilder(SportsbooksBookBase):
             "7": "Team Total 1",
             "8": "Team Total 2",
             "9": "Odd / Even",
-            "18": "Race To",
+            # "18": "Race To",
             "36": "Team To Score First",
-            "60": "Winning Margin",
+            # "60": "Winning Margin",
             "65": "Touchdown Scorers",
             "85": "Total Interceptions",
             "86": "Total Player Passing TDs",
@@ -59,26 +59,26 @@ class BetBuilder(SportsbooksBookBase):
             "98": "Longest Touchdown",
             "158": "Special Teams or Defensive TD",
             "166": "Total Field Goals",
-            "167": "T1 Total Field Goals",
-            "168": "T2 Total Field Goals",
-            "173": "T1 Total Touchdowns",
-            "174": "T2 Total Touchdowns",
-            "195": "Shortest Touchdown",
+            # "167": "T1 Total Field Goals",
+            # "168": "T2 Total Field Goals",
+            # "173": "T1 Total Touchdowns",
+            # "174": "T2 Total Touchdowns",
+            # "195": "Shortest Touchdown",
             "202": "Last Player to Score a Touchdown",
             "223": "Total Rush Yards",
             "224": "Total Rush Attempts",
             "227": "Total Pass Completions",
             "230": "Total Pass Attempts",
-            "233": "Successful Two Pt Conversion",
-            "371": "Team1 To Score In Both Halves",
-            "372": "Team2 To Score In Both Halves",
+            # "233": "Successful Two Pt Conversion",
+            # "371": "Team1 To Score In Both Halves",
+            # "372": "Team2 To Score In Both Halves",
             "420": "Total Rushing Attempts",
             "421": "Total Pass Completions",
             "422": "Total Pass Attempts",
-            "452": "Team1 To Score In Every Quarter",
-            "453": "Team2 To Score In Every Quarter",
-            "491": "Team 1 Last Player To Score Touchdown",
-            "492": "Team 2 Last Player To Score Touchdown",
+            # "452": "Team1 To Score In Every Quarter",
+            # "453": "Team2 To Score In Every Quarter",
+            # "491": "Team 1 Last Player To Score Touchdown",
+            # "492": "Team 2 Last Player To Score Touchdown",
             "633": "Total Pass+Rush Yards",
             "634": "Longest Rush",
             "637": "Largest Lead Of The Game",
@@ -110,27 +110,27 @@ class BetBuilder(SportsbooksBookBase):
             "9": "Odd / Even",
             "18": "Race To",
             "36": "Team To Score First",
-            "60": "Winning Margin",
+            # "60": "Winning Margin",
             "65": "Touchdown Scorers",
-            "69": "T1 Touchdown Scorers",
-            "70": "T2 Touchdown Scorers",
+            # "69": "T1 Touchdown Scorers",
+            # "70": "T2 Touchdown Scorers",
             "85": "Total Interceptions",
             "86": "Total Player Passing TDs",
             "87": "Total Player Passing YDs",
             "89": "Total Player Rushing YDs",
             "93": "Total Touchdowns",
-            "96": "3 Straight Scores",
+            # "96": "3 Straight Scores",
             "158": "Special Teams or Defensive TD",
             "202": "Last Player to Score a Touchdown",
             "371": "Team1 To Score In Both Halves",
             "372": "Team2 To Score In Both Halves",
             "452": "Team1 To Score In Every Quarter",
             "453": "Team2 To Score In Every Quarter",
-            "491": "Team 1 Last Player To Score Touchdown",
-            "492": "Team 2 Last Player To Score Touchdown",
+            # "491": "Team 1 Last Player To Score Touchdown",
+            # "492": "Team 2 Last Player To Score Touchdown",
             "633": "Total Pass+Rush Yards",
             "634": "Longest Rush",
-            "1220": "Scoreless Quarter",
+            # "1220": "Scoreless Quarter",
             "2630": "Total Player Touchdowns",
             "2965": "Player Passing Yards Bands",
             "2967": "Player Rushing Yards Bands",
@@ -139,8 +139,8 @@ class BetBuilder(SportsbooksBookBase):
             "3": "Moneyline",
             "5": "Total",
             "6": "Spread",
-            "7": "Team Total 1",
-            "8": "Team Total 2",
+            # "7": "Team Total 1",
+            # "8": "Team Total 2",
             "9": "Odd / Even",
             "14": "Odd/Even Team 1",
             "15": "Odd/Even Team 2",
@@ -159,12 +159,12 @@ class BetBuilder(SportsbooksBookBase):
             "198": "Total Player Points, Rebounds, And Assists",
             "199": "Total Player Assists And Rebounds",
             "200": "Total Player Points And Rebounds",
-            "314": "Three Pointers Made (3-way)",
-            "315": "Team Assists (3-way)",
-            "316": "Team Rebounds (3-way)",
-            "317": "Team Fouls (3-way)",
+            # "314": "Three Pointers Made (3-way)",
+            # "315": "Team Assists (3-way)",
+            # "316": "Team Rebounds (3-way)",
+            # "317": "Team Fouls (3-way)",
             "380": "Player Total Turnovers",
-            "448": "Total Point Bands",
+            # "448": "Total Point Bands",
             "1221": "Fouls Spread",
             "1906": "Player To Score First Basket",
             "2829": "Player Points Bands",
@@ -174,11 +174,11 @@ class BetBuilder(SportsbooksBookBase):
             "2834": "Player Rebounds Bands",
             "2835": "Player Assists Bands",
             "2836": "Player Rebounds And Assists Bands",
-            "2837": "Player Exact Assists",
-            "2838": "Player Exact Steals",
-            "2839": "Player Exact Rebounds",
-            "2851": "Player Exact Points",
-            "2854": "Player Exact 3 Point Fg Made",
+            # "2837": "Player Exact Assists",
+            # "2838": "Player Exact Steals",
+            # "2839": "Player Exact Rebounds",
+            # "2851": "Player Exact Points",
+            # "2854": "Player Exact 3 Point Fg Made",
         },
         "College Basketball": {
             "3": "Moneyline",
@@ -190,7 +190,7 @@ class BetBuilder(SportsbooksBookBase):
             "14": "Odd/Even Team 1",
             "15": "Odd/Even Team 2",
             "17": "HalfTime / FullTime",
-            "18": "Race To",
+            # "18": "Race To",
             "60": "Winning Margin",
             "77": "Player Total 3pt FGM",
             "78": "Total Assists",
@@ -198,11 +198,11 @@ class BetBuilder(SportsbooksBookBase):
             "83": "Player Total Rebounds",
             "380": "Player Total Turnovers",
             "2829": "Player Points Bands",
-            "2834": "Player Rebounds Bands",
-            "2835": "Player Assists Bands",
-            "2837": "Player Exact Assists",
-            "2851": "Player Exact Points",
-            "2854": "Player Exact 3 Point Fg Made",
+            # "2834": "Player Rebounds Bands",
+            # "2835": "Player Assists Bands",
+            # "2837": "Player Exact Assists",
+            # "2851": "Player Exact Points",
+            # "2854": "Player Exact 3 Point Fg Made",
         },
         "Women's College BB": {
             "3": "Moneyline",
@@ -240,7 +240,7 @@ class BetBuilder(SportsbooksBookBase):
             "15": "Odd/Even Team 2",
             "16": "Exact Score",
             "17": "HalfTime / FullTime",
-            "18": "Race To",
+            # "18": "Race To",
             "22": "Both Teams To Score",
             "36": "Team To Score First",
             "61": "First Player To Score (Own Goals Do Not Count)",
