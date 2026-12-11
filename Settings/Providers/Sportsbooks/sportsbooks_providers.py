@@ -266,7 +266,7 @@ SPORTSBOOKS_PROVIDERS = [
             headers={},
             method="POST",
             is_active=True,
-            class_name="betbuilder",
+            class_name="BetBuilder",
             file_name="bet_builder",
         ),
 
