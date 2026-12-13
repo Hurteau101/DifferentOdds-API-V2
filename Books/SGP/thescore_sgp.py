@@ -12,6 +12,7 @@ class ThescoreSGP(SGPBookBase):
     async def run_book(self, session=None):
         link_data = self._custom_link_extract(self.links)
 
+
         if not link_data:
             return None
 
@@ -29,11 +30,12 @@ class ThescoreSGP(SGPBookBase):
             length_of_links = len(link_data)
 
             market_selection = await self._load_bet_slip(session, link_data, auth_header, length_of_links)
-
-            if not market_selection:
-                return None
-
-            return await self._get_sgp_odds(session, auth_header, market_selection, length_of_links)
+            print(market_selection)
+        #
+        #     if not market_selection:
+        #         return None
+        #
+        #     return await self._get_sgp_odds(session, auth_header, market_selection, length_of_links)
 
     async def _get_sgp_odds(self, session: CurlAsyncSession, auth_header: dict, market_selection:dict,
                             length_of_links: int) -> dict | None:
@@ -133,7 +135,25 @@ class ThescoreSGP(SGPBookBase):
                 session=session,
                 url=self.book_data.url.get("draftbet_url"),
                 method="POST",
-                headers={**self.book_data.headers, **auth_header},
+                headers={
+                    'Referer': 'https://sportsbook.thescore.bet/',
+                    'content-type': 'application/json',
+                    'apollographql-client-name': 'tsb-tsb-web',
+                    'apollographql-client-version': '26.24.0',
+                    'x-install-id': '70aoj7asg1kfn09x1iyjeta',
+                    'x-timezone': 'America/Winnipeg',
+                    'x-time-format': 'TWELVE_HOUR',
+                    'x-platform': 'web',
+                    'x-app-version': '26.24.0',
+                    'x-app': 'tsb',
+                    'x-client': 'tsb',
+                    **auth_header,
+                    'x-dma': '',
+                    'x-device': 'DESKTOP',
+                    'Origin': 'https://sportsbook.thescore.bet',
+                    'Connection': 'keep-alive',
+                    'TE': 'trailers'
+                },
                 json=payload,
             )
 
