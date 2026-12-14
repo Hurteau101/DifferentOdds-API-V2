@@ -31,24 +31,22 @@ class OneBVAuth(AuthBase):
 
             try:
                 async with AsyncCamoufox(
-                        headless="virtual" if sys.platform.startswith("linux") else False,
-                        geoip=True,
-                        proxy={
-                            "server": f"http://{ip}:{port}",
-                            "username": username,
-                            "password": password
-                        }
+                    headless="virtual" if sys.platform.startswith("linux") else False,
+                    geoip=True,
+                    proxy={
+                        "server": f"http://{ip}:{port}",
+                        "username": username,
+                        "password": password
+                    }
                 ) as browser:
                     context = await browser.new_context()
                     page = await context.new_page()
 
-                    await page.goto("https://everygame247.com/", wait_until="networkidle", timeout=20000)
-
                     for attempt in range(2):
                         if attempt:
                             logger.warning(f"Captcha didn't load on {ip}:{port}, refreshing once.")
-                            await page.reload(wait_until="networkidle", timeout=20000)
 
+                        await page.goto("https://everygame247.com/", wait_until="networkidle", timeout=20000)
                         await page.fill("input[name='UserName']", onebv_username)
                         await page.fill("input[name='Password']", one_bv_password)
                         await page.locator("xpath=/html/body/div[2]/div/div[2]/div/div[2]/form/button").click()
@@ -71,13 +69,12 @@ class OneBVAuth(AuthBase):
                             break
                         except PlaywrightTimeoutError:
                             if attempt:
-                                raise
+                                raise  # caught by the outer except -> next proxy
 
                     await asyncio.sleep(0.5)
 
-                    async with page.expect_response(
-                            lambda r: "https://everygame247.com/Actions/api/Login/PlayerSession" in r.url,
-                            timeout=30000) as resp_info:
+                    async with page.expect_response(lambda r: "https://everygame247.com/Actions/api/Login/PlayerSession" in r.url,
+                                                    timeout=30000) as resp_info:
                         await page.locator(
                             'xpath=/html/body/div/div/div/form/div/div/div/div/div[3]/div/button').click()
 
@@ -93,8 +90,7 @@ class OneBVAuth(AuthBase):
                     if not player_token:
                         continue
 
-                    await self.store_data(key_name=self.auth_id_name, data_to_store=player_token,
-                                          expiration_time=self.pre_calculated_redis_expiration)
+                    await self.store_data(key_name=self.auth_id_name, data_to_store=player_token, expiration_time=self.pre_calculated_redis_expiration)
                     return True
 
             except Exception as e:
