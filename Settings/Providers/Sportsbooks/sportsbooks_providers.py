@@ -141,7 +141,7 @@ SPORTSBOOKS_PROVIDERS = [
             "app_token_url": "https://everygame247.com/BetSlip/configurations/systemPreferences/systemKeys.json?version=1775274578684",
             "player_token_url": "https://everygame247.com/Actions/api/Login/PlayerLogin?player={username}&password={password}&domain=https://everygame247.com",
             "leagues_url": "https://everygame247.com/Actions/api/Menu/GetMenu",
-            "event_url": "https://everygame247.com/Actions/api/Event/GetEvent"
+            "event_url": "https://everygame247.com/Actions/api/Event/GetEvent",
         },
         headers={
             'Origin': 'https://everygame247.com',
@@ -152,6 +152,19 @@ SPORTSBOOKS_PROVIDERS = [
         is_active=True,
         class_name="OneBv",
         file_name="onebv",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=True,
+            auth_redis_key="1bv_token",
+            base_file_path=SportsbooksProvider.base_file_path,
+            class_name="OneBVAuth",
+            file_name="1bv_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sportsbook_1bv_auth",
+                interval=600,
+                name="Sportsbook 1BV Auth",
+            )
+        ),
     ),
     SportsbooksProvider(
         title="Metallic",

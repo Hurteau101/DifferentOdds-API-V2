@@ -45,26 +45,26 @@ class OneBv(PPHBookBase):
 
         return token_data.get("AppToken", None) if isinstance(token_data, dict) else None
 
-    async def get_player_token(self, app_token: str):
-        username = os.getenv("1BV_USERNAME")
-        password = os.getenv("1BV_PASSWORD")
-
-        if not username or not password:
-            raise ValueError("Missing required environment variables: 1BV_USERNAME, 1BV_PASSWORD")
-
-        headers = {
-            **self.book_data.headers,
-            'appToken': app_token,
-        }
-
-        token_data = await self.api_caller(
-            url=self.book_data.url.get("player_token_url").format(username=username, password=password),
-            use_proxy=True,
-            method="POST",
-            headers=headers,
-        )
-
-        return token_data.get("PlayerToken", None) if isinstance(token_data, dict) else None
+    # async def get_player_token(self, app_token: str):
+    #     username = os.getenv("1BV_USERNAME")
+    #     password = os.getenv("1BV_PASSWORD")
+    #
+    #     if not username or not password:
+    #         raise ValueError("Missing required environment variables: 1BV_USERNAME, 1BV_PASSWORD")
+    #
+    #     headers = {
+    #         **self.book_data.headers,
+    #         'appToken': app_token,
+    #     }
+    #
+    #     token_data = await self.api_caller(
+    #         url=self.book_data.url.get("player_token_url").format(username=username, password=password),
+    #         use_proxy=True,
+    #         method="POST",
+    #         headers=headers,
+    #     )
+    #
+    #     return token_data.get("PlayerToken", None) if isinstance(token_data, dict) else None
 
     def market_helper(self, league_description: str, sport_id: str) -> str:
         """Used to help determine the market type"""
@@ -296,7 +296,8 @@ class OneBv(PPHBookBase):
                 )
                 return None
 
-            player_token = await self.get_player_token(app_token=app_token)
+            # player_token = await self.get_player_token(app_token=app_token)
+            player_token = await self.auth_redis_manager.get_data(self.auth_id_name)
 
             if not player_token:
                 insert_log(
