@@ -46,7 +46,7 @@ class OneBVAuth(AuthBase):
                         if attempt:
                             logger.warning(f"Captcha didn't load on {ip}:{port}, refreshing once.")
 
-                        await page.goto("https://everygame247.com/", wait_until="networkidle", timeout=20000)
+                        await page.goto("https://everygame247.com/", wait_until="domcontentloaded", timeout=20000)
                         await page.fill("input[name='UserName']", onebv_username)
                         await page.fill("input[name='Password']", one_bv_password)
                         await page.locator("xpath=/html/body/div[2]/div/div[2]/div/div[2]/form/button").click()
