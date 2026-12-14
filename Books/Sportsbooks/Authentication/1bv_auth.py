@@ -1,6 +1,6 @@
 import os
 import sys
-
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
 from camoufox.async_api import AsyncCamoufox
 from Books.Bases.auth_base import AuthBase
 from LoggingHelper.logging_helper import insert_log, ErrorTypes
@@ -31,66 +31,75 @@ class OneBVAuth(AuthBase):
 
             try:
                 async with AsyncCamoufox(
-                    headless="virtual" if sys.platform.startswith("linux") else False,
-                    geoip=True,
-                    proxy={
-                        "server": f"http://{ip}:{port}",
-                        "username": username,
-                        "password": password
-                    }
+                        headless="virtual" if sys.platform.startswith("linux") else False,
+                        geoip=True,
+                        proxy={
+                            "server": f"http://{ip}:{port}",
+                            "username": username,
+                            "password": password
+                        }
                 ) as browser:
                     context = await browser.new_context()
                     page = await context.new_page()
 
                     await page.goto("https://everygame247.com/", wait_until="networkidle", timeout=20000)
-                    await page.fill("input[name='UserName']", onebv_username)
-                    await page.fill("input[name='Password']", one_bv_password)
 
-                    await page.locator("xpath=/html/body/div[2]/div/div[2]/div/div[2]/form/button").click()
+                    for attempt in range(2):
+                        if attempt:
+                            logger.warning(f"Captcha didn't load on {ip}:{port}, refreshing once.")
+                            await page.reload(wait_until="networkidle", timeout=20000)
 
-                    await page.wait_for_function(
-                        """() => {
-                            const selectors = [
-                                "input[name='cf-turnstile-response']",
-                                "textarea[name='g-recaptcha-response']",
-                                "textarea[name='h-captcha-response']"
-                            ];
-                            return selectors.some(sel => {
-                                const el = document.querySelector(sel);
-                                return el && el.value && el.value.trim().length > 0;
-                            });
-                        }""",
-                        timeout=60000,
-                    )
+                        await page.fill("input[name='UserName']", onebv_username)
+                        await page.fill("input[name='Password']", one_bv_password)
+                        await page.locator("xpath=/html/body/div[2]/div/div[2]/div/div[2]/form/button").click()
+
+                        try:
+                            await page.wait_for_function(
+                                """() => {
+                                    const selectors = [
+                                        "input[name='cf-turnstile-response']",
+                                        "textarea[name='g-recaptcha-response']",
+                                        "textarea[name='h-captcha-response']"
+                                    ];
+                                    return selectors.some(sel => {
+                                        const el = document.querySelector(sel);
+                                        return el && el.value && el.value.trim().length > 0;
+                                    });
+                                }""",
+                                timeout=60000,
+                            )
+                            break
+                        except PlaywrightTimeoutError:
+                            if attempt:
+                                raise
 
                     await asyncio.sleep(0.5)
 
-                    async with page.expect_response(lambda r: "https://everygame247.com/Actions/api/Login/PlayerSession" in r.url,
-                                                    timeout=30000) as resp_info:
+                    async with page.expect_response(
+                            lambda r: "https://everygame247.com/Actions/api/Login/PlayerSession" in r.url,
+                            timeout=30000) as resp_info:
                         await page.locator(
                             'xpath=/html/body/div/div/div/form/div/div/div/div/div[3]/div/button').click()
 
-                        response = await resp_info.value
+                    response = await resp_info.value
 
-                        data = await response.json()
+                    data = await response.json()
 
-                        if not data:
-                            continue
+                    if not data:
+                        continue
 
-                        player_token = data.get("PlayerToken")
-                        print(player_token)
+                    player_token = data.get("PlayerToken")
 
-                        if not player_token:
-                            continue
+                    if not player_token:
+                        continue
 
-                        await self.store_data(key_name=self.auth_id_name, data_to_store=player_token, expiration_time=self.pre_calculated_redis_expiration)
-                        return True
-
+                    await self.store_data(key_name=self.auth_id_name, data_to_store=player_token,
+                                          expiration_time=self.pre_calculated_redis_expiration)
+                    return True
 
             except Exception as e:
                 logger.error(f"Proxy {ip}:{port} failed: {e}, trying next.")
                 continue
-
 
         insert_log(
             book_name=self.book_data.title,
