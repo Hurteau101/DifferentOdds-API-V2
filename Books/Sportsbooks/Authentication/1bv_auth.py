@@ -6,7 +6,7 @@ from Books.Bases.auth_base import AuthBase
 from LoggingHelper.logging_helper import insert_log, ErrorTypes
 from Utils.request_caller import PredefinedProxy
 from loguru import logger
-
+import asyncio
 
 class OneBVAuth(AuthBase):
     def __init__(self):
