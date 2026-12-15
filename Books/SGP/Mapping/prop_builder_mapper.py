@@ -8,6 +8,9 @@ import re
 from curl_cffi import AsyncSession as CurlAsyncSession
 import uuid
 
+### This file will be replaced with the prop builder in the sportsbook section. Leave for now until that is completed.
+
+
 class PropBuilderMapper(MapperBase):
     def __init__(self):
         super().__init__(book_name="prop builder", category="sgp")

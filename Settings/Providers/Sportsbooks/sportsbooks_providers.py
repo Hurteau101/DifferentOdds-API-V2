@@ -282,6 +282,26 @@ SPORTSBOOKS_PROVIDERS = [
             class_name="BetBuilder",
             file_name="bet_builder",
         ),
+        SportsbooksProvider(
+            title="Prop Builder",
+            name="prop_builder",
+            url={
+                "security_url": "https://bv2-us.digitalsportstech.com/api/security/challenge",
+                "league_url": "https://bv2-us.digitalsportstech.com/api/sgmLeagues?sb=betus",
+                "market_url": "https://bv2-us.digitalsportstech.com/api/grouped-markets/v2/map",
+                "game_url": "https://bv2-us.digitalsportstech.com/api/sgmGames",
+                "base_market_url": "https://bv2-us.digitalsportstech.com/api",
+            },
+            headers={
+                'Origin': 'https://troya.xyz',
+                'Connection': 'keep-alive',
+                'Referer': 'https://troya.xyz/',
+            },
+            method="GET",
+            is_active=True,
+            class_name="PropBuilder",
+            file_name="prop_builder",
+        ),
 
         # BaseProvider(
         #     title="Prop Builder",

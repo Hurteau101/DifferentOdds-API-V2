@@ -986,6 +986,7 @@ class BetBuilder(SportsbooksBookBase):
             self.add_to_events(events, item, GameData)
 
         bet_builder_data = list(events.values())
+        print(bet_builder_data)
 
         await self.store_data(
             data_to_store=bet_builder_data,
