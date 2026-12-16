@@ -11,13 +11,11 @@ from Utils.helpers import decimal_to_american
 
 class PropBuilder(SportsbooksBookBase):
     ACCEPTED_LEAGUES = {
-        "nfl": ["gfm"],
-        # "nfl": ["ou", "gfm"],
-        "ncaafb": ["gfm"],
-        "nba": ["gfm"],
-        "nhl": ["gfm"],
-        "ncaamb": ["gfm"],
-        # "nhl": ["ou"]
+        "nfl": ["ou", "gfm"],
+        "ncaafb": ["gfm", "ou"],
+        "nba": ["gfm", "ou"],
+        "nhl": ["gfm", "ou"],
+        "ncaamb": ["gfm", "ou"],
     }
 
     def __init__(self):
@@ -26,12 +24,115 @@ class PropBuilder(SportsbooksBookBase):
     async def endpoint_extractor(self, session: CurlAsyncSession, endpoint_key: str, **kwargs):
         mapper = {
             "gfm": self._get_gfm,
+            "ou": self._get_ou,
         }
 
         if endpoint_key not in mapper:
             return None
 
         return await mapper[endpoint_key](session=session, **kwargs)
+
+    async def _get_ou(self, session: CurlAsyncSession, **kwargs):
+        async def market_caller(stat_type: str, game_id: int):
+            return await self.api_caller(
+                session=session,
+                url=f"{self.book_data.url.get('base_market_url')}/dfm/marketsByOu",
+                method=self.book_data.method,
+                headers={
+                    **self.book_data.headers,
+                    **await self.security_token(session=session),
+                },
+                params={
+                    "sb": "betus",
+                    "gameId": game_id,
+                    "statistic": stat_type
+                }
+            )
+
+        game_id = kwargs.get("game_id", 0)
+        market_details = kwargs.get("market_details", [])
+
+        caller = [
+            market_caller(stat_type=market, game_id=game_id)
+            for market in market_details
+        ]
+
+        results = await asyncio.gather(*caller)
+
+        games = kwargs.get("games", {})
+        found_game = games.get(game_id)
+
+        teams = found_game.get("teams", [])
+        if not found_game:
+            return None
+
+        game_data = GameData(
+            start_date=found_game.get("date"),
+            game_key_items=[
+                team.get("team")
+                for team in found_game.get("teams")
+            ],
+            team_data=TeamData(
+                team_a=teams[0].get("team"),
+                team_a_abbreviation=teams[0].get("abbr"),
+                team_b=teams[1].get("team") if len(teams) == 2 else None,
+                team_b_abbreviation=teams[1].get("abbr") if len(teams) == 2 else None
+            ),
+            league=found_game.get("league"),
+            odds=[]
+        )
+
+        for result in results:
+            for market in result:
+                for player in market.get("players"):
+                    player_team = player.get("team", '').lower()
+                    found_matching_team = next((
+                        team.get("team")
+                        for team in teams
+                        if team.get("team", '').lower() == player_team or
+                           team.get("abbr", '').lower() == player_team
+                    ), None)
+
+                    if found_matching_team:
+                        player_team = found_matching_team
+
+                    player_name = player.get("name")
+
+                    for market in player.get("markets", []):
+                        if not market.get("isActive", False):
+                            continue
+
+                        condition = market.get("condition")
+                        if not condition:
+                            continue
+
+                        american_odds = decimal_to_american(market.get("odds"))
+
+                        if american_odds is None:  # suspended / invalid price
+                            continue
+
+                        game_data.odds.append(
+                            SportsbookStats(
+                                league=found_game.get("league"),
+                                market=market.get("statistic", {}).get("title"),
+                                odds_format=OddsFormat(american_odds=math.floor(american_odds)),
+                                bet_team=player_team,
+                                bet_type="over" if condition == 3 else "under",
+                                line=market.get("value"),
+                                bet_player=player_name,
+                                future=False
+                            )
+                        )
+
+        return game_data
+
+
+
+
+
+
+
+
 
 
     async def _get_gfm(self, session: CurlAsyncSession, **kwargs):
@@ -185,7 +286,8 @@ class PropBuilder(SportsbooksBookBase):
             session=session,
             endpoint_key=market_type,
             game_id=game_id,
-            games=games
+            games=games,
+            market_details=market_details,
         )
 
         return odds
