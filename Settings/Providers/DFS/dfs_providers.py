@@ -228,5 +228,18 @@ DFS_PROVIDERS = [
         is_active=False,
         class_name="Epicks",
         file_name="epicks",
-    )
+    ),
+    DFSProvider(
+        title="GetPicks",
+        name="getpicks",
+        url={
+            "league_url": "https://go.getpicks.app/api/utils/bootstrap",
+            "market_url": "https://go.getpicks.app/api/event-markets/player-cards"
+        },
+        headers={},
+        method="GET",
+        is_active=True,
+        class_name="GetPicks",
+        file_name="getpicks",
+    ),
 ]
