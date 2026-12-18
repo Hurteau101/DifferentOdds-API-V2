@@ -129,7 +129,7 @@ DFS_PROVIDERS = [
             "Authorization": os.getenv("splash_auth_token"),
         },
         method="GET",
-        is_active=False,
+        is_active=True,
         class_name="SplashSports",
         file_name="splashsports",
     ),
