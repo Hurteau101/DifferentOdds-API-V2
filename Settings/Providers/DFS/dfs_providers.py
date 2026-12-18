@@ -134,17 +134,6 @@ DFS_PROVIDERS = [
         file_name="splashsports",
     ),
     DFSProvider(
-        title="Parlaye",
-        name="parlaye",
-        url={
-            "main_url": "https://m2efyeevmf.us-east-2.awsapprunner.com/available_picks/get-player-picks/"
-        },
-        method="POST",
-        is_active=False,
-        class_name="Parlaye",
-        file_name="parlaye",
-    ),
-    DFSProvider(
         title="DraftKings Pick 6",
         name="draftkings_6",
         url= {
