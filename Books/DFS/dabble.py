@@ -122,7 +122,8 @@ class Dabble(DFSBookBase):
                 url=self.book_data.url.get("main_url"),
                 method=self.book_data.method,
                 headers=self.book_data.headers,
-                use_proxy=True
+                use_proxy=True,
+                default_headers=False,
             )
 
             if not league_data:
@@ -143,7 +144,8 @@ class Dabble(DFSBookBase):
                     use_proxy=True,
                     url=self.book_data.url.get("alternate_url").format(league_id=league_id),
                     method=self.book_data.method,
-                    headers=self.book_data.headers
+                    headers=self.book_data.headers,
+                    default_headers=False,
                 )
                 for league_id in league_ids
             ]
@@ -170,7 +172,8 @@ class Dabble(DFSBookBase):
                     url=self.book_data.url.get("alternate_url_2").format(game_id=game_id),
                     method=self.book_data.method,
                     headers=self.book_data.headers,
-                    use_proxy=True
+                    use_proxy=True,
+                    default_headers=False,
                 )
                 for game_id in game_ids
             ]
