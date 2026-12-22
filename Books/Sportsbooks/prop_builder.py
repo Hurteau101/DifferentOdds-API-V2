@@ -220,6 +220,7 @@ class PropBuilder(SportsbooksBookBase):
         token_data = await self.api_caller(
             session=session,
             url=self.book_data.url.get("security_url"),
+            json={"sb": "betus"},
             method="POST",
             valid_codes=[201]
         )
