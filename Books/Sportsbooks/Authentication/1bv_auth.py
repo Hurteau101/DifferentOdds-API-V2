@@ -33,6 +33,8 @@ class OneBVAuth(AuthBase):
                 async with AsyncCamoufox(
                     headless="virtual" if sys.platform.startswith("linux") else False,
                     geoip=True,
+                    humanize=True,
+                    os="windows",
                     proxy={
                         "server": f"http://{ip}:{port}",
                         "username": username,
