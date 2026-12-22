@@ -161,7 +161,7 @@ SPORTSBOOKS_PROVIDERS = [
             file_name="1bv_auth",
             ap_scheduler=APSchedulerDetails(
                 job_id="sportsbook_1bv_auth",
-                interval=600,
+                interval=3600,
                 name="Sportsbook 1BV Auth",
             )
         ),
