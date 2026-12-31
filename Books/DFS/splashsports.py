@@ -51,7 +51,7 @@ class SplashSports(DFSBookBase):
     async def run_book(self) -> list | None:
         async with CurlAsyncSession(impersonate=self.impersonate) as session:
             api_data = await self.api_caller(
-                session=session,
+                use_proxy=True,
                 url=self.book_data.url.get("main_url"),
                 method=self.book_data.method,
                 headers=self.book_data.headers,

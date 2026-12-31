@@ -1,4 +1,6 @@
 import os
+import sys
+
 from camoufox.async_api import AsyncCamoufox
 from Books.Bases.auth_base import AuthBase
 from LoggingHelper.logging_helper import insert_log, ErrorTypes
@@ -28,7 +30,7 @@ class STSAuth(AuthBase):
 
             try:
                 async with AsyncCamoufox(
-                    headless=False,
+                    headless="virtual" if sys.platform.startswith("linux") else False,
                     geoip=True,
                     proxy={
                         "server": f"http://{ip}:{port}",

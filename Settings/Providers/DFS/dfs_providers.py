@@ -104,11 +104,18 @@ DFS_PROVIDERS = [
         title="ParlayPlay",
         name="parlayplay",
         url={
-            "main_url": "http://45.61.52.251:8000/parlayplay?sport={sport}&league={league}&period={period}",
-            "league_url": "http://45.61.52.251:8000/parlayplay/leagues"
+            "main_url": "https://parlayplay.io/api/v1/crossgame/offering/"
+            # "main_url": "http://45.61.52.251:8000/parlayplay?sport={sport}&league={league}&period={period}",
+            # "league_url": "http://45.61.52.251:8000/parlayplay/leagues"
+        },
+        headers={
+            "X-Requested-With": "XMLHttpRequest",
+            "X-Parlay-Request": "1",
+            "X-ParlayPlay-Platform": "web",
+            "X-ParlayPlay-Native-Platform": "web",
         },
         method="GET",
-        is_active=False,
+        is_active=True,
         class_name="Parlayplay",
         file_name="parlayplay",
     ),
@@ -122,26 +129,16 @@ DFS_PROVIDERS = [
             "Authorization": os.getenv("splash_auth_token"),
         },
         method="GET",
-        is_active=False,
+        is_active=True,
         class_name="SplashSports",
         file_name="splashsports",
-    ),
-    DFSProvider(
-        title="Parlaye",
-        name="parlaye",
-        url={
-            "main_url": "https://m2efyeevmf.us-east-2.awsapprunner.com/available_picks/get-player-picks/"
-        },
-        method="POST",
-        is_active=False,
-        class_name="Parlaye",
-        file_name="parlaye",
     ),
     DFSProvider(
         title="DraftKings Pick 6",
         name="draftkings_6",
         url= {
-            "league_list_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/main?showLive=false&appname=psxandroid&version=253542100&format=json",
+            "league_list_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/identifier?pillIdentifier=6-6&appname=psxandroid&version=260861600&format=json",
+            # "league_list_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/main?showLive=false&appname=psxandroid&version=253542100&format=json",
             "league_data_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/identifier?pillIdentifier={sport_key}&appname=psxandroid&version=260861600&format=json",
             "main_market_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/{league_id}/category/pickcards?appname=psxandroid&version=260861600&format=json",
             "individual_market_url": "https://api.draftkings.com/sites/US-PSX/pick6/v1/pickgroups/{league_id}/category/pickcards?pickCategoryId={category_id}&appname=psxandroid&version=260861600&format=json"
@@ -175,9 +172,17 @@ DFS_PROVIDERS = [
             "alternate_url_2": "https://api.dabble.com/sportfixtures/details/{game_id}?filter=dfs-enabled",
         },
         headers={
-            "x-device-id": "48e0c8468226f089",
-            "x-app-version": "4.17.10+019ededb",
-            "authorization": "",
+            # "x-device-id": "48e0c8468226f089",
+            # "x-app-version": "4.17.10+019ededb",
+            # "authorization": "",
+            'Host': 'api.dabble.com',
+            'Accept': 'application/json',
+            'User-Agent': 'Dabble/1000050604 CFNetwork/1498.700.2.2.1 Darwin/23.6.0',
+            'Connection': 'keep-alive',
+            'x-device-id': '75665BBF-71DE-4984-B90B-FF35A70EB9CB',
+            'Accept-Language': 'en-CA,en-US;q=0.9,en;q=0.8',
+            'x-app-version': '5.6.4+01a27be4',
+            'Authorization': '',
         },
         method="GET",
         is_active=True,
@@ -220,5 +225,18 @@ DFS_PROVIDERS = [
         is_active=False,
         class_name="Epicks",
         file_name="epicks",
-    )
+    ),
+    DFSProvider(
+        title="GetPicks",
+        name="getpicks",
+        url={
+            "league_url": "https://go.getpicks.app/api/utils/bootstrap",
+            "market_url": "https://go.getpicks.app/api/event-markets/player-cards"
+        },
+        headers={},
+        method="GET",
+        is_active=True,
+        class_name="GetPicks",
+        file_name="getpicks",
+    ),
 ]

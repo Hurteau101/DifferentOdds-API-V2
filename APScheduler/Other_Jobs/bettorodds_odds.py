@@ -14,7 +14,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger(__name__)
 
 SPREAD_PATTERN = re.compile(r'[+-]\d')
-SPREAD_SIDE_PATTERN = re.compile(r'^([A-Z]{2,3})\s+([+-]\d+(?:\.\d+)?)$')
+# SPREAD_SIDE_PATTERN = re.compile(r'^([A-Z]{2,3})\s+([+-]\d+(?:\.\d+)?)$')
+SPREAD_SIDE_PATTERN = re.compile(r'^(.+?)\s*([+-]\d+(?:\.\d+)?)$')
 SKIPPED_PROPS = ["odd/even"]
 
 BOOK_MAPPING_KEYS = {
@@ -171,9 +172,9 @@ def configure_data(bettorodds_data: dict) -> dict:
 
         sorted_match_name = ' vs '.join(sorted(split_match)).lower()
         event_key = f"{sorted_match_name}_{normalized_date.lower()}".replace(" ", "_")
-        player = game_details.get("Player", '')
-        line = game_details.get("Line", '')
-        prop = game_details.get("Prop", '')
+        player = game_details.get("Player", '') or ''
+        line = game_details.get("Line", '') or ''
+        prop = game_details.get("Prop", '') or ''
 
         for side in book_feed:
             modified_side = side
@@ -184,7 +185,7 @@ def configure_data(bettorodds_data: dict) -> dict:
                 modified_side, line = match.groups()
 
             normalized_raw = f"{player} {modified_side} {line} {prop}"
-            unique_stat = f"{game_details.get('Player', '')} {game_details.get('Prop', '').replace('Player', '')}"
+            unique_stat = f"{player} {prop.replace('Player', '')}"
             prop_key = MapperBase.build_prop_key(stat=prop, side=modified_side, line=line, player=player)
 
             feed = book_feed.get(side)
@@ -252,7 +253,7 @@ def _extract_book_feed(book_feed: dict, stat_type: str, valid_books: set):
             odds[side].update({
                 book_name: {
                     "american_odds": american_odds,
-                    "bet_link": book_data.get("bet_link") if book_data.get("bet_link") else book_data.get(
+                    "bet_link": book_data.get("betlink") if book_data.get("betlink", None) else book_data.get(
                         "internal_betlink"),
                     "vig": book_data.get("vig_free_odds")
                 }

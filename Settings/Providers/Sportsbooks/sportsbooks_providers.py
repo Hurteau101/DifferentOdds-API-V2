@@ -141,7 +141,7 @@ SPORTSBOOKS_PROVIDERS = [
             "app_token_url": "https://everygame247.com/BetSlip/configurations/systemPreferences/systemKeys.json?version=1775274578684",
             "player_token_url": "https://everygame247.com/Actions/api/Login/PlayerLogin?player={username}&password={password}&domain=https://everygame247.com",
             "leagues_url": "https://everygame247.com/Actions/api/Menu/GetMenu",
-            "event_url": "https://everygame247.com/Actions/api/Event/GetEvent"
+            "event_url": "https://everygame247.com/Actions/api/Event/GetEvent",
         },
         headers={
             'Origin': 'https://everygame247.com',
@@ -152,6 +152,19 @@ SPORTSBOOKS_PROVIDERS = [
         is_active=True,
         class_name="OneBv",
         file_name="onebv",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=True,
+            auth_redis_key="1bv_token",
+            base_file_path=SportsbooksProvider.base_file_path,
+            class_name="OneBVAuth",
+            file_name="1bv_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sportsbook_1bv_auth",
+                interval=3600,
+                name="Sportsbook 1BV Auth",
+            )
+        ),
     ),
     SportsbooksProvider(
         title="Metallic",
@@ -187,12 +200,9 @@ SPORTSBOOKS_PROVIDERS = [
         title="Buckeye 2",
         name="buckeye2",
         url={
-            # "league_url": "https://wwcd.me/cloud/api/League/Get_SportsLeagues",
-            # "market_url": "https://wwcd.me/cloud/api/Lines/Get_LeagueLines2",
-            # "point_group_url": "https://wwcd.me/cloud/api/Lines/getBuyPointsGroup"
-            "league_url": "https://www.247bettor.com/cloud/api/League/Get_SportsLeagues",
-            "market_url": "https://www.247bettor.com/cloud/api/Lines/Get_LeagueLines2",
-            "point_group_url": "https://www.247bettor.com/cloud/api/Lines/getBuyPointsGroup"
+            "leagues": "https://www.247bettor.com/cloud/api/League/Get_SportsLeagues",
+            "markets": "https://www.247bettor.com/cloud/api/Lines/Get_LeagueLines2",
+            "point_group": "https://www.247bettor.com/cloud/api/Lines/getBuyPointsGroup"
         },
         headers={
             # 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:149.0) Gecko/20100101 Firefox/149.0',
@@ -259,6 +269,40 @@ SPORTSBOOKS_PROVIDERS = [
         class_name="Buckeye1",
         file_name="buckeye_1",
         ),
+
+        SportsbooksProvider(
+            title="BetBuilder",
+            name="bet_builder",
+            url={
+                "main_url": "https://ppm.sportswidgets.pro"
+            },
+            headers={},
+            method="POST",
+            is_active=True,
+            class_name="BetBuilder",
+            file_name="bet_builder",
+        ),
+        SportsbooksProvider(
+            title="Prop Builder",
+            name="prop_builder",
+            url={
+                "security_url": "https://bv2-us.digitalsportstech.com/api/security/challenge",
+                "league_url": "https://bv2-us.digitalsportstech.com/api/sgmLeagues?sb=betus",
+                "market_url": "https://bv2-us.digitalsportstech.com/api/grouped-markets/v2/map",
+                "game_url": "https://bv2-us.digitalsportstech.com/api/sgmGames",
+                "base_market_url": "https://bv2-us.digitalsportstech.com/api",
+            },
+            headers={
+                'Origin': 'https://troya.xyz',
+                'Connection': 'keep-alive',
+                'Referer': 'https://troya.xyz/',
+            },
+            method="GET",
+            is_active=True,
+            class_name="PropBuilder",
+            file_name="prop_builder",
+        ),
+
         # BaseProvider(
         #     title="Prop Builder",
         #     name="prop_builder",

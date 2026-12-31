@@ -31,9 +31,10 @@ officially part of the team name. Also for college teams, don't include there te
 suffixes, or nicknames.
 - 'abbreviation': the official team abbreviation. For individual athletes, return null.
 - 'league': the specific competition or organization the competitor plays in \
-(e.g. 'NFL', 'CFB', 'NHL', 'CBB', 'ATP', 'WTA', 'UFC', 'PGA', 'EPL', 'La Liga', \
+(e.g. 'NFL', 'NCAAF', 'NHL', 'CBB', 'ATP', 'WTA', 'UFC', 'PGA', 'EPL', 'La Liga', \
 'MLS', 'Bundesliga', 'Serie A', 'UEFA CL'). Do NOT use generic names like \
 'BASKETBALL', 'HOCKEY', 'SOCCER', 'TENNIS', 'MMA', or 'FIFA'.
+- For college football, if you find the league, ensure its 'NCAAF'.
 - For soccer, identify the exact league or competition based on the team name.
 - If the league cannot be confidently determined, return null for 'league'.
 - If the competitor cannot be identified, return null for 'normalized_name'.
@@ -119,9 +120,16 @@ class VerificationMapping:
         redis_keys = set()
 
         for data in unmapped_data:
+            # Only compare against verified teams in the same league
+            league_keys = {
+                v.get("normalized_name").lower()
+                for v in verified_teams.values()
+                if (v.get("league") or "").upper() == (data.get("league") or "").upper()
+            }
+
             match = process.extractOne(
                 query=data.get("name"),
-                choices=mapped_keys,
+                choices=league_keys,
                 scorer=fuzz.ratio,
                 score_cutoff=95,
             )
@@ -132,6 +140,7 @@ class VerificationMapping:
                     verified
                     for verified in verified_teams.values()
                     if matched_str.lower() == verified.get("normalized_name").lower()
+                    and (verified.get("league") or "").upper() == (data.get("league") or "").upper()
                 ), None)
 
                 if found_normalized:
@@ -142,8 +151,7 @@ class VerificationMapping:
                         "abbreviation": found_normalized.get("abbreviation"),
                         "league": found_normalized.get("league"),
                     }
-
-                continue
+                    continue
 
             non_matched[(data.get("league"), data.get("name"))] = {
                 "sportsbook": data.get("book"),
@@ -223,7 +231,7 @@ class VerificationMapping:
             response = await asyncio.gather(*task)
 
             if response:
-                ai_responses.extend(response)
+                ai_responses.extend(r for r in response if r)
 
         self.update_verification_teams(ai_teams=ai_responses)
         self.update_redis(redis_keys=set(row.get("redis_key") for row in non_matched_data))
@@ -236,6 +244,7 @@ class VerificationMapping:
         with self.session_factory() as db_session:
             verified_teams = VerifiedTeams.get_mapping(db_session=db_session)
             normalized_names = set(verified.get("normalized_name").lower() for verified in verified_teams.values())
+            verification_teams = VerificationTeam.get_mapping(db_session=db_session)
 
         modified_teams = [
             {
@@ -248,6 +257,7 @@ class VerificationMapping:
 
             for team in teams
             if len(split_team := team.get("name").split("|", 1)) == 2
+            and (split_team[1].lower(), split_team[0].upper()) not in verification_teams
         ]
 
         actions = self.fuzzy_match(unmapped_data=modified_teams, mapped_keys=normalized_names, verified_teams=verified_teams)

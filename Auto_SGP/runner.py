@@ -243,6 +243,7 @@ class AutoSGP(APICaller):
         slips = []
 
         stat_types = [db_filter.lower() for db_filter in filter_dict.get("stat_types", [])]
+        same_team_constraint = filter_dict.get("same_team_constraint")
 
         max_uses = filter_dict.get("max_uses", 1)
         leg_uses = {}
@@ -285,18 +286,24 @@ class AutoSGP(APICaller):
 
                 # How many times to re-loop. This allows for stat types to be used again but only the max of max_uses.
                 for _ in range(max_uses):
+                    enforce_same_team = bool(random.getrandbits(1)) if same_team_constraint is None else same_team_constraint
+
                     # One shuffled slot per stat_type. Returns copies so duplicate stats don't pair with themselves.
                     slots = [random.sample(active_buckets[stat], len(active_buckets[stat])) for stat in stat_types]
-                    use_multiple_teams = bool(random.getrandbits(1))
 
                     for combo in zip(*slots):
                         # Ensure same player + stat isn't used. Ex. (Lebron James Over 5.5 Rebounds + Lebron James Under 5.5 Rebounds)
                         if len(set(leg["unique_stat"] for leg in combo)) != len(combo):
                             continue
 
-                        # Ensure 2 teams.
-                        if use_multiple_teams and (len({leg["team"] for leg in combo}) < 2 or any(leg["team"] is None for leg in combo)):
-                            continue
+                        # Ensure same team.
+                        if enforce_same_team:
+                            teams = {leg["team"] for leg in combo}
+                            if len(teams) != 1 or None in teams:
+                                continue
+
+                        # if use_multiple_teams and (len({leg["team"] for leg in combo}) < 2 or any(leg["team"] is None for leg in combo)):
+                        #     continue
 
                         common_books = set.intersection(*(set(leg["book_feed"]) for leg in combo))
                         if len(common_books) <= 1:
@@ -308,11 +315,19 @@ class AutoSGP(APICaller):
                         fair_value = []
 
                         game_key = f"{'__'.join(sorted(str(leg['id']) for leg in combo))}___{unique_name}"
+                        combo_key = game_key.rsplit("___", 1)[0]
 
-                        if game_key in seen_keys or any(leg_uses[f"{leg['id']}__{unique_name}"]["count"] >= max_uses for leg in combo):
+                        if combo_key in seen_keys or previous_leg_uses.get(combo_key, 0) >= 1 or any(
+                                leg_uses[f"{leg['id']}__{unique_name}"]["count"] >= max_uses for leg in combo):
                             continue
 
-                        seen_keys.add(game_key)
+                        seen_keys.add(combo_key)
+
+                        leg_uses[combo_key] = {
+                            "count": 1,
+                            "date": combo[0]["date"],
+                            "leg_id": combo_key,
+                        }
 
                         for leg in combo:
                             leg_uses[f"{leg['id']}__{unique_name}"]["count"] += 1
@@ -497,7 +512,7 @@ class AutoSGP(APICaller):
                     "league_name": league,
                     "stat_types": [*combo],
                     "multiple_teams": bool(random.getrandbits(1)), # Random True or False
-                    "discord_min_ev": 15.0,
+                    "discord_min_ev": 10.0,
                     "max_uses": random.randint(1, 3),
                     "is_active": True,
                 })
@@ -579,7 +594,7 @@ class AutoSGP(APICaller):
 
                     if all([
                         ev_count == 1,
-                        len(slip.get("median_met_books", 0)) >= 4,
+                        len(slip.get("median_met_books", 0)) >= 3,
                         game_key,
                         game_key not in previous_game_keys
                     ]):
@@ -620,6 +635,7 @@ class AutoSGP(APICaller):
 
                 )
 
+            # May need to re-work this as recycled plays are senidng, due to movement removing them.
             if batch_discord:
                 await self.previously_sent_discord_redis.bulk_insert_individual(
                     data_to_store=batch_discord

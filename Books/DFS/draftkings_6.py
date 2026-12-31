@@ -286,6 +286,7 @@ class DraftKingsPickSix(DFSBookBase):
 
             league_keys = self._extract_league_keys(api_league_keys)
 
+
             league_results = await asyncio.gather(*[
                 self.api_caller(
                     session=session,

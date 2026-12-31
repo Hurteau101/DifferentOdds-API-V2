@@ -8,6 +8,11 @@ class FanduelSGP(SGPBookBase):
 
     @SGPBookBase.ensure_link_data
     async def run_book(self, session) -> dict | None:
+        auth = await self.auth_redis_manager.get_data(key_name=self.auth_id_name)
+
+        if not auth:
+            return None
+
         mapped_data = await self._map_data()
 
         # Check if mapped_data is empty or contains None marketId
@@ -20,7 +25,10 @@ class FanduelSGP(SGPBookBase):
             session=session,
             url=self.book_data.url.get("sgp_url"),
             method="POST",
-            headers=self.book_data.headers,
+            headers={
+                **self.book_data.headers,
+                "X-Authentication": auth,
+            },
             default_header_override=["Accept"],
             json=payload,
         )
@@ -90,8 +98,8 @@ if __name__ == "__main__":
     async def main():
         async with CurlAsyncSession(impersonate="safari15_5") as session:
             sgp_data = {'book_name': 'fanduel', 'links': [
-                "https://sportsbook.blue_book.com/addToBetslip?marketId=42.604449122&selectionId=72268406",
-                "https://sportsbook.blue_book.com/addToBetslip?marketId=42.604449172&selectionId=79285407"
+                "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.631125018&selectionId=25612",
+                "https://{state}.sportsbook.fanduel.com/addToBetslip?marketId=42.631125022&selectionId=7017912",
                 ]
             }
 

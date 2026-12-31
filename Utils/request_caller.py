@@ -83,7 +83,7 @@ class APICaller:
     async def api_caller(self, url: str, session: CurlAsyncSession|None = None, valid_codes:list|None = None, method: str = "GET",
                          use_proxy:bool = False, proxy_list: list[str]|None = None, proxy_impersonate: str="chrome",
                          default_header_override: list | None = None, proxy_abort_codes: list | None = None,
-                         proxy_abort_text: list | None = None, **kwargs):
+                         proxy_abort_text: list | None = None, return_failed_status:bool=False, **kwargs):
         """
         Helper function to make API calls using curl_cffi.
         :param url: The URL to be called.
@@ -121,6 +121,11 @@ class APICaller:
 
             if not result.ok:
                 logger.opt(depth=1).error(f"Request failed | Status: {result.status_code} | Body: {result.text}")
+
+                if return_failed_status:
+                    return {
+                        "status_code": result.status_code
+                    }
 
             return result.data
 

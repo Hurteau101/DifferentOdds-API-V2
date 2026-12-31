@@ -10,35 +10,34 @@ class NovigSGP(SGPBookBase):
     def __init__(self, sgp_data: dict, **kwargs):
         super().__init__(category="SGP", book_name="novig", sgp_data=sgp_data, **kwargs)
 
-    def _extract_odds(self, api_data: list, is_sgp: bool) -> float | None:
-        if is_sgp:
-            check_sgp = set(
-                leg.get("outcome", {}).get("market", {}).get("event", {}).get("game", {}).get("id")
-                for odds in api_data
-                for leg in odds.get("legs", [])
-                if leg.get("outcome", {}).get("market", {}).get("event", {}).get("game", {}).get("id")
-            )
+    # def _extract_odds(self, api_data: list, is_sgp: bool) -> float | None:
+        # if is_sgp:
+        #     check_sgp = set(
+        #         leg.get("outcome", {}).get("market", {}).get("event", {}).get("game", {}).get("id")
+        #         for odds in api_data
+        #         for leg in odds.get("legs", [])
+        #         if leg.get("outcome", {}).get("market", {}).get("event", {}).get("game", {}).get("id")
+        #     )
+        #
+        #     # Ensure that it's a SGP
+        #     if len(check_sgp) > 1:
+        #         return None
 
-            # Ensure that it's a SGP
-            if len(check_sgp) > 1:
-                return None
+        # probability = "".join([
+        #     str(odds["price"])
+        #     for odds in api_data
+        # ])
 
-        probability = "".join([
-            str(odds["price"])
-            for odds in api_data
-        ])
-
-        return convert_probability_to_american_odds(probability)
+        # return convert_probability_to_american_odds(probability)
 
 
     @SGPBookBase.ensure_link_data
     async def run_book(self, session):
 
-        ids = [{"id": link.get("event_id")} for link in self.link_data]
+        ids = [link.get("event_id") for link in self.link_data]
 
         payload = {
-            "boostId": None,
-            "outcomes": ids
+            "outcomeIds": ids
         }
 
         is_sgp = self.sgp_data.get("is_sgp", True)
@@ -49,15 +48,16 @@ class NovigSGP(SGPBookBase):
             url=self.book_data.url.get("main_url"),
             method="POST",
             json=payload,
-            valid_codes=[201],
-            proxy_abort_text=['Cannot price parlay', 'A parlay must include a valid combination', 'Invalid Parlay Request']
+            valid_codes=[201, 200],
+            proxy_abort_text=['Cannot price parlay', 'A parlay must include a valid combination', 'Invalid Parlay Request', 'This event is no longer available.']
         )
 
         if not api_data:
             return None
 
         if api_data:
-            american_odds = self._extract_odds(api_data, is_sgp=is_sgp)
+            # american_odds = self._extract_odds(api_data, is_sgp=is_sgp)
+            american_odds = convert_probability_to_american_odds(probability_str=api_data.get("price", ''))
             return NovigSGP.return_odds(american_odds=american_odds, decimal_odds=None) if american_odds else None
 
 

@@ -13,7 +13,7 @@ from curl_cffi import AsyncSession as CurlAsyncSession
 
 
 class OneBv(PPHBookBase):
-    VALID_LEAGUES = ["NBA", "MLB", "NHL", "NFL", "CBB", "CFB"]
+    VALID_LEAGUES = ["NBA", "MLB", "NHL", "NFL", "CBB", "CFB", "NCAAF"]
 
     # Filter out markets/leagues that are not relevant.
     ALLOWED_MARKETS = ["ncaa", "nfl", "nba", "mlb", "nhl", "national hockey league", "college football", "college basketball"]
@@ -24,7 +24,7 @@ class OneBv(PPHBookBase):
     LEAGUE_NAME_MAPPER = {
         "national hockey league": "NHL",
         "ncaa": "NCAAW",
-        "ncaab": "NCAAB"
+        "ncaab": "NCAAB",
     }
 
     def __init__(self):
@@ -45,26 +45,26 @@ class OneBv(PPHBookBase):
 
         return token_data.get("AppToken", None) if isinstance(token_data, dict) else None
 
-    async def get_player_token(self, app_token: str):
-        username = os.getenv("1BV_USERNAME")
-        password = os.getenv("1BV_PASSWORD")
-
-        if not username or not password:
-            raise ValueError("Missing required environment variables: 1BV_USERNAME, 1BV_PASSWORD")
-
-        headers = {
-            **self.book_data.headers,
-            'appToken': app_token,
-        }
-
-        token_data = await self.api_caller(
-            url=self.book_data.url.get("player_token_url").format(username=username, password=password),
-            use_proxy=True,
-            method="POST",
-            headers=headers,
-        )
-
-        return token_data.get("PlayerToken", None) if isinstance(token_data, dict) else None
+    # async def get_player_token(self, app_token: str):
+    #     username = os.getenv("1BV_USERNAME")
+    #     password = os.getenv("1BV_PASSWORD")
+    #
+    #     if not username or not password:
+    #         raise ValueError("Missing required environment variables: 1BV_USERNAME, 1BV_PASSWORD")
+    #
+    #     headers = {
+    #         **self.book_data.headers,
+    #         'appToken': app_token,
+    #     }
+    #
+    #     token_data = await self.api_caller(
+    #         url=self.book_data.url.get("player_token_url").format(username=username, password=password),
+    #         use_proxy=True,
+    #         method="POST",
+    #         headers=headers,
+    #     )
+    #
+    #     return token_data.get("PlayerToken", None) if isinstance(token_data, dict) else None
 
     def market_helper(self, league_description: str, sport_id: str) -> str:
         """Used to help determine the market type"""
@@ -182,7 +182,7 @@ class OneBv(PPHBookBase):
 
         # Store these ideas for future markets, as we can get the proper team names.
         if all([
-            found_league.get("market_type", '').lower() == "game lines",
+            # found_league.get("market_type", '').lower() == "game lines",
             # event_data.get("GAME_TYPE_ID", -1) in [1, 59],
             game_stat_id != "B",
         ]):
@@ -228,7 +228,7 @@ class OneBv(PPHBookBase):
 
         game_key_list = [team_dict.get("team_a"), team_dict.get("team_b")]
 
-        league = found_league.get("sport_id", '')
+        league = found_league.get("api_sport_id", '')
 
         game_data = GameData(
             start_date=start_date,
@@ -296,7 +296,8 @@ class OneBv(PPHBookBase):
                 )
                 return None
 
-            player_token = await self.get_player_token(app_token=app_token)
+            # player_token = await self.get_player_token(app_token=app_token)
+            player_token = await self.auth_redis_manager.get_data(self.auth_id_name)
 
             if not player_token:
                 insert_log(
@@ -391,7 +392,7 @@ class OneBv(PPHBookBase):
                 wrapped_data=True,
             )
 
-            await self.flush_unmapped()
+            # await self.flush_unmapped()
             return onebv_data
 
 

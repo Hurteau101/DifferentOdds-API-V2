@@ -21,7 +21,8 @@ SGP_PROVIDERS = [
         title="FanDuel Sportsbook",
         name="fanduel",
         url={
-            "sgp_url": "https://sib.nj.sportsbook.fanduel.com/api/sports/fixedodds/transactional/v1/implyBets"
+            # "sgp_url": "https://sib.nj.sportsbook.fanduel.com/api/sports/fixedodds/transactional/v1/implyBets"
+            "sgp_url": "https://sib.ab.sportsbook.fanduel.ca/api/sports/fixedodds/transactional/v1/implyBets"
 
         },
         regex={
@@ -39,6 +40,19 @@ SGP_PROVIDERS = [
         is_active=True,
         class_name="FanduelSGP",
         file_name="fanduel_sgp",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=True,
+            auth_redis_key="fanduel_auth",
+            base_file_path=SGPProvider.base_file_path,
+            class_name="FanduelAuth",
+            file_name="fanduel_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sgp_fanduel_auth",
+                interval=120,
+                name="SGP Fanduel Auth",
+            )
+        ),
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
             job_active=True,
@@ -60,7 +74,7 @@ SGP_PROVIDERS = [
                 "additional_id_url": "https://api.sportsbook.fanduel.com/sbapi/content-managed-page"
             },
             headers={
-                'X-Sportsbook-Region': 'NJ',
+                'X-Sportsbook-Region': 'AB',
             },
             method="GET",
         )
@@ -146,7 +160,7 @@ SGP_PROVIDERS = [
         title="DraftKings",
         name="draftkings",
         url={
-            "main_url": "https://gaming-us-va.draftkings.com/api/wager/v1/calculateBets"
+            "main_url": "https://gaming-ca-on.draftkings.com/api/wager/v1/calculateBets"
         },
         regex={
             "outcome_id": r"outcomes=([^\s]+)",
@@ -158,10 +172,24 @@ SGP_PROVIDERS = [
               'Accept': 'application/json',
               'Content-Type': 'application/json',
         },
+        curl_impersonation="firefox133",
         method="POST",
-        is_active=True,
+        is_active=False,
         class_name="DraftkingsSGP",
         file_name="draftkings_sgp",
+        auth_job_dict=AuthJobDict(
+            job_type=RedisSelector.AUTH,
+            job_active=False,
+            auth_redis_key="draftkings_auth",
+            base_file_path=SGPProvider.base_file_path,
+            class_name="DraftkingsAuth",
+            file_name="draftkings_auth",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sgp_draftkings_auth",
+                interval=120,
+                name="SGP Draftkings Auth",
+            )
+        ),
     ),
     SGPProvider(
         title="HardRock",
@@ -181,7 +209,7 @@ SGP_PROVIDERS = [
         title="Novig",
         name="novig",
         url={
-            "main_url": "https://api.novig.us/nbx/v1/parlay/request/unauthenticated"
+            "main_url": "https://api.novig.us/rfq/v2/quote/unauthenticated"
         },
         regex={
             "event_id": r"events/([^/]+)",
@@ -282,21 +310,28 @@ SGP_PROVIDERS = [
         name="thescore",
         url={
             "anonymous_token_url": "https://sportsbook.ca-default.thescore.bet/graphql/persisted_queries/e8fa300a9384c89576e6bec55cf1a4fc97a3e15255571cf9f841515abfb7c382?extensions=%7B%22clientLibrary%22:%7B%22name%22:%22apollo-ios%22,%22version%22:%221.21.0%22%7D,%22persistedQuery%22:%7B%22sha256Hash%22:%22e8fa300a9384c89576e6bec55cf1a4fc97a3e15255571cf9f841515abfb7c382%22,%22version%22:1%7D%7D&operationName=Startup&variables=%7B%22connectToken%22:null,%22globalRedirect%22:false,%22isMedia%22:false,%22latLongParams%22:%7B%22accuracy%22:35,%22latitude%22:40.7128,%22longitude%22:-74.0060%7D,%22logoHeight%22:24,%22toolbarIconMaxHeight%22:20%7D",
-            "draftbet_url": "https://sportsbook.us-default.thescore.bet/graphql/persisted_queries/11b043d75b61c332daff19bff740fb035a524d6d0fe9d12debc729c667633b61",
-            "sgp_url": "https://sportsbook.us-default.thescore.bet/graphql/persisted_queries/11b043d75b61c332daff19bff740fb035a524d6d0fe9d12debc729c667633b61"
+            # "draftbet_url": "https://sportsbook.us-default.thescore.bet/graphql/persisted_queries/11b043d75b61c332daff19bff740fb035a524d6d0fe9d12debc729c667633b61",
+            "draftbet_url": "https://sportsbook.ca-default.thescore.bet/graphql/persisted_queries/2498f2b6a9a13dece42e3fc9acf539cceb3609882b1f7486ef96eebdaee0ee52",
+            # "sgp_url": "https://sportsbook.us-default.thescore.bet/graphql/persisted_queries/11b043d75b61c332daff19bff740fb035a524d6d0fe9d12debc729c667633b61"
+            "sgp_url": "https://sportsbook.ca-ab.thescore.bet/graphql/persisted_queries/2498f2b6a9a13dece42e3fc9acf539cceb3609882b1f7486ef96eebdaee0ee52"
         },
         headers={
             'Referer': 'https://sportsbook.thescore.bet/',
             'content-type': 'application/json',
-            'apollographql-client-name': 'espnbet-espnbet-web',
-            'apollographql-client-version': '26.1.0',
+            'apollographql-client-name': 'tsb-tsb-web',
+            'apollographql-client-version': '26.22.0',
+            'x-install-id': '60d4reo8cwzszu8wvnywm',
+            'x-timezone': 'America/Cambridge_Bay',
+            'x-time-format': 'TWELVE_HOUR',
             'x-platform': 'web',
-            'x-app-version': '26.1.0',
-            'x-app': 'espnbet',
-            'x-client': 'espnbet',
-            'x-datadog-origin': 'rum',
+            'x-app-version': '26.22.0',
+            'x-app': 'tsb',
+            'x-client': 'tsb',
+            'x-dma': '',
+            'x-device': 'DESKTOP',
             'Origin': 'https://sportsbook.thescore.bet',
             'Connection': 'keep-alive',
+            'TE': 'trailers'
         },
         method="POST",
         is_active=True,
@@ -332,7 +367,7 @@ SGP_PROVIDERS = [
         file_name="caesar_sgp",
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
-            job_active=False,
+            job_active=True,
             requires_auth=True,
             mapper_redis_key="caesar_mapped_ids",
             base_file_path=SGPProvider.base_file_path,
@@ -353,7 +388,7 @@ SGP_PROVIDERS = [
             file_name="caesars_auth",
             ap_scheduler=APSchedulerDetails(
                 job_id="sgp_caesar_auth",
-                interval=540,
+                interval=300,
                 name="SGP Caesar Auth",
             )
         ),
@@ -420,13 +455,13 @@ SGP_PROVIDERS = [
             'Connection': 'keep-alive',
         },
         method="GET",
-        is_active=True,
+        is_active=False,
         curl_impersonation="firefox",
         class_name="BetwaySGP",
         file_name="betway_sgp",
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
-            job_active=True,
+            job_active=False,
             requires_auth=False,
             mapper_redis_key="betway_mapped_ids",
             base_file_path=SGPProvider.base_file_path,
@@ -513,7 +548,7 @@ SGP_PROVIDERS = [
         file_name="fliff_sgp",
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
-            job_active=True,
+            job_active=False,
             requires_auth=True,
             mapper_redis_key="fliff_ids",
             base_file_path=SGPProvider.base_file_path,
@@ -527,7 +562,7 @@ SGP_PROVIDERS = [
         ),
         auth_job_dict=AuthJobDict(
             job_type=RedisSelector.AUTH,
-            job_active=True,
+            job_active=False,
             auth_redis_key="fliff_auth",
             base_file_path=SGPProvider.base_file_path,
             class_name="FliffAuth",
@@ -650,7 +685,7 @@ SGP_PROVIDERS = [
         file_name="prop_builder_sgp",
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
-            job_active=True,
+            job_active=False,
             requires_auth=False,
             mapper_redis_key="prop_builder_mapped_ids",
             base_file_path=SGPProvider.base_file_path,
@@ -687,6 +722,45 @@ SGP_PROVIDERS = [
         is_active=True,
         class_name="UnderdogSGP",
         file_name="underdog_sgp",
+    ),
+    SGPProvider(
+        title="Playnow Sportsbook",
+        name="playnow",
+        url={
+            "sgp_url": ""
+        },
+        headers={
+            'Referer': 'https://www.playnow.com/',
+            'Content-Type': 'application/json',
+            'Origin': 'https://www.playnow.com',
+        },
+        method="POST",
+        is_active=True,
+        class_name="PlaynowSGP",
+        file_name="playnow_sgp",
+        mapper_job_dict=MapperJobDict(
+            job_type=RedisSelector.MAPPER,
+            job_active=True,
+            requires_auth=False,
+            mapper_redis_key="playnow_ids",
+            base_file_path=SGPProvider.base_file_path,
+            class_name="PlaynowMapper",
+            file_name="playnow_mapper",
+            ap_scheduler=APSchedulerDetails(
+                job_id="sgp_playnow_mapper",
+                interval=600,
+                name="SGP Playnow Mapper",
+            )
+
+        ),
+        mapping=SGPMapper(
+            url={
+                "league_id_url": "https://content.sb.playnow.com/content-service/api/v1/q/drilldown-tree",
+                "event_id_url": "https://content.sb.playnow.com/content-service/api/v1/q/time-band-event-list",
+                "game_url": "https://content.sb.playnow.com/content-service/api/v1/q/events-by-ids"
+            },
+            method="GET",
+        )
     ),
 ]
 
