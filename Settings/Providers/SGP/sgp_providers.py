@@ -318,7 +318,6 @@ SGP_PROVIDERS = [
             'content-type': 'application/json',
             'apollographql-client-name': 'espnbet-espnbet-web',
             'apollographql-client-version': '26.24.0',
-            'x-install-id': '70aoj7asg1kfn09x1iyjeta',
             'x-timezone': 'America/Winnipeg',
             'x-time-format': 'TWELVE_HOUR',
             'x-platform': 'web',
