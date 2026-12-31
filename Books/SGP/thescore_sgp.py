@@ -1,6 +1,7 @@
 import asyncio
-import copy
 import re
+import secrets
+import string
 from Books.Bases.sgp_base import SGPBookBase
 from curl_cffi import AsyncSession as CurlAsyncSession
 
@@ -12,42 +13,70 @@ class ThescoreSGP(SGPBookBase):
     async def run_book(self, session=None):
         link_data = self._custom_link_extract(self.links)
 
-
         if not link_data:
             return None
 
         async with CurlAsyncSession(impersonate="chrome") as session:
-            # data = await session.get("https://sportsbook.ca-default.thescore.bet/")
-            data = await session.get("https://sportsbook.thescore.bet/")
-            token = await self._get_anonymous_token(session)
+            await session.get("https://sportsbook.thescore.bet/")
+
+            # New identity per run, otherwise every run shares one betslip.
+            headers = {**self.book_data.headers, "x-install-id": self._random_id()}
+
+            token = await self._get_anonymous_token(headers)
             if not token:
                 return None
 
-            auth_header = {
-                "x-anonymous-authorization": token,
-            }
+            headers["x-anonymous-authorization"] = token
 
-            length_of_links = len(link_data)
+            betslip = await self._load_bet_slip(link_data, headers)
 
-            market_selection = await self._load_bet_slip(session, link_data, auth_header, length_of_links)
-            print(market_selection)
-        #
-        #     if not market_selection:
-        #         return None
-        #
-        #     return await self._get_sgp_odds(session, auth_header, market_selection, length_of_links)
+            if not betslip:
+                return None
 
-    async def _get_sgp_odds(self, session: CurlAsyncSession, auth_header: dict, market_selection:dict,
-                            length_of_links: int) -> dict | None:
+            odds = self._get_sgp_odds(betslip, len(link_data))
+
+            # The SGP price can be missing right after the last add. Re-adding the last
+            # selection returns the current slip, so use that to check for the price again.
+            for attempt in range(1, 4):
+                if odds:
+                    break
+
+                await asyncio.sleep(1)
+                betslip = await self._add_selection(link_data[-1], headers)
+                if not betslip:
+                    return None
+
+                odds = self._get_sgp_odds(betslip, len(link_data))
+
+            return odds
+
+    async def _load_bet_slip(self, link_data: list, headers: dict) -> dict | None:
+        """
+        Add each bet once, all through the same URL and headers, since theScore uses mutable state.
+        Returns the betslip from the last add, which should contain every selection.
+        """
+        betslip = None
+
+        for index, link in enumerate(link_data, start=1):
+            if index > 1:
+                await asyncio.sleep(1)
+
+            betslip = await self._add_selection(link, headers)
+            if not betslip:
+                return None
+
+        return betslip
+
+    async def _add_selection(self, link: dict, headers: dict) -> dict | None:
         payload = {
             "operationName": "BetslipAddMarketSelection",
             "variables": {
                 "isSubscription": False,
                 "input": {
-                    "selectionId": market_selection.get("selection_id"),
+                    "selectionId": link["selection_id"],
                     "odds": {
-                        "denominatorLong": market_selection.get("denominator"),
-                        "numeratorLong": market_selection.get("numerator")
+                        "denominatorLong": str(link["odds_denominator"]),
+                        "numeratorLong": str(link["odds_numerator"])
                     },
                     "selectionOrigin": None
                 },
@@ -63,126 +92,53 @@ class ThescoreSGP(SGPBookBase):
         }
 
         api_data = await self.api_caller(
-            session=session,
+            use_proxy=True,
             url=self.book_data.url.get("sgp_url"),
             method="POST",
-            headers={**self.book_data.headers, **auth_header},
+            headers=headers,
             json=payload
         )
 
-        import json
-        with open("thescore.json", "w") as file:
-            json.dump(api_data, file, indent=2)
-
         if not api_data:
+            print("Add failed, empty response:", link["selection_id"])
             return None
 
-        betslip = api_data.get("data", {}).get("betslipAddMarketSelection", {})
+        betslip = (api_data.get("data") or {}).get("betslipAddMarketSelection") or {}
+        errors = api_data.get("errors") or betslip.get("errors")
 
-        if length_of_links != int(betslip.get("numberOfSelections")):
+        if errors or not betslip:
+            print("Add failed:", link["selection_id"], errors or api_data)
+            return None
+
+        return betslip
+
+    def _get_sgp_odds(self, betslip: dict, length_of_links: int) -> dict | None:
+        if length_of_links != int(betslip.get("numberOfSelections") or 0):
             return None
 
         odds = next((
-            odds.get("totalOdds", {}).get("formattedOdds")
-            for odds in betslip.get("parlay", {}).get("draftBets")
-            if odds.get("isParlayPlusEligible", False)
+            (draft_bet.get("totalOdds") or {}).get("formattedOdds")
+            for draft_bet in (betslip.get("parlay") or {}).get("draftBets") or []
+            if draft_bet.get("isParlayPlusEligible", False)
         ), None)
 
         return ThescoreSGP.return_odds(american_odds=odds, decimal_odds=None) if odds else None
 
-    async def _load_bet_slip(self, session: CurlAsyncSession, link_data: list, auth_header: dict,
-                             length_of_links: int) -> dict | None:
-        """
-        Add each bet to the betslip, since theScore uses mutable state. On the last bet, store the denominator,
-        numerator & selection_id - As this will be used later on to extract the SGP odds.
-        """
+    @staticmethod
+    def _random_id(length: int = 22) -> str:
+        return "".join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(length))
 
-        base_payload = {
-            "operationName": "BetslipAddMarketSelection",
-            "variables": {
-                "isSubscription": False,
-                "input": {
-                    "selectionOrigin": None,
-                },
-                "oddsFormat": "AMERICAN",
-                "includeOddsTrend": True
-            },
-            "extensions": {
-                "persistedQuery": {
-                    "version": 1,
-                    "sha256Hash": "11b043d75b61c332daff19bff740fb035a524d6d0fe9d12debc729c667633b61"
-                }
-            }
-        }
-
-        for index, link in enumerate(link_data, start=1):
-            denominator = str(link.get("odds_denominator"))
-            numerator = str(link.get("odds_numerator"))
-            selection_id = link.get("selection_id")
-
-            input_data = {
-                "odds": {
-                    "denominatorLong": denominator,
-                    "numeratorLong": numerator,
-                },
-                "selectionId": selection_id,
-            }
-
-            payload = copy.deepcopy(base_payload)
-            payload["variables"]["input"] = input_data
-
-            api_data = await self.api_caller(
-                session=session,
-                url=self.book_data.url.get("draftbet_url"),
-                method="POST",
-                headers={
-                    'Referer': 'https://sportsbook.thescore.bet/',
-                    'content-type': 'application/json',
-                    'apollographql-client-name': 'tsb-tsb-web',
-                    'apollographql-client-version': '26.24.0',
-                    'x-install-id': '70aoj7asg1kfn09x1iyjeta',
-                    'x-timezone': 'America/Winnipeg',
-                    'x-time-format': 'TWELVE_HOUR',
-                    'x-platform': 'web',
-                    'x-app-version': '26.24.0',
-                    'x-app': 'tsb',
-                    'x-client': 'tsb',
-                    **auth_header,
-                    'x-dma': '',
-                    'x-device': 'DESKTOP',
-                    'Origin': 'https://sportsbook.thescore.bet',
-                    'Connection': 'keep-alive',
-                    'TE': 'trailers'
-                },
-                json=payload,
-            )
-
-            if not api_data:
-                return None
-
-            await asyncio.sleep(1)
-
-            if index == length_of_links:
-                return {
-                    "numerator": numerator,
-                    "denominator": denominator,
-                    "selection_id": selection_id,
-                }
-
-        return None
-
-    async def _get_anonymous_token(self, session: CurlAsyncSession) -> str | None:
-        headers = {
-            "apollographql-client-version": "25.23.2",
-            'X-APOLLO-OPERATION-NAME': 'Startup',
-            "User-Agent": "theScore Bet/25.23.2 iPadOS/17.7.10 (iPhone; Retina, 750x1334, mobile)",
-            "x-platform": "ios",
-        }
+    async def _get_anonymous_token(self, headers: dict) -> str | None:
+        # The configured URL has a fixed connectToken, so swap in a new one.
+        url = re.sub(
+            r"(connectToken%22%3A%22)[^%]+",
+            lambda match: match.group(1) + self._random_id(),
+            self.book_data.url.get("anonymous_token_url"),
+        )
 
         api_data = await self.api_caller(
-            session=session,
-            default_headers=False,
-            url=self.book_data.url.get("anonymous_token_url"),
+            use_proxy=True,
+            url=url,
             method="GET",
             headers=headers,
         )
@@ -224,8 +180,8 @@ if __name__ == "__main__":
     async def main():
         async with CurlAsyncSession(impersonate="safari15_5") as session:
             sgp_data = {'book_name': 'thescore', 'links': [
-                "https://sportsbook.thescore.bet/sport/football/organization/united-states/competition/nfl/event/10bfb53d-8c96-44a1-a2b0-dfd0064c459f?market_selection_id[0]=e7b28fff-bfb6-4731-a6e5-37049057d241&odds_numerator[0]=16&odds_denominator[0]=5",
-                "https://sportsbook.thescore.bet/sport/football/organization/united-states/competition/nfl/event/10bfb53d-8c96-44a1-a2b0-dfd0064c459f?market_selection_id[0]=efab65ad-c9d2-4fc1-b3d4-5a178277cbc7&odds_numerator[0]=16&odds_denominator[0]=11"
+                "https://sportsbook.thescore.bet/sport/basketball/organization/united-states/competition/nba/event/c82bbce0-773c-41de-b515-217fa717eb14?market_selection_id[0]=c21f4034-28e3-4ca7-b522-b2469c4d7035&odds_numerator[0]=13&odds_denominator[0]=8",
+                "https://sportsbook.thescore.bet/sport/basketball/organization/united-states/competition/nba/event/c82bbce0-773c-41de-b515-217fa717eb14?market_selection_id[0]=bedb51d3-ccc0-4ca4-8448-7c70c67b9168&odds_numerator[0]=11&odds_denominator[0]=4"
             ]}
 
             book = ThescoreSGP(sgp_data=sgp_data)
