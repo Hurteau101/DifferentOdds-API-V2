@@ -119,7 +119,7 @@ class DraftkingsAuth(AuthBase):
             await page.locator("#login-submit").click()
 
             try:
-                await page.get_by_text("Verify it").first.wait_for(state="visible", timeout=5_000)
+                await page.get_by_text("Verify it").first.wait_for(state="visible", timeout=30_000)
             except PlaywrightTimeoutError:
                 print("No verification page, stopping")
                 return None
@@ -142,7 +142,7 @@ class DraftkingsAuth(AuthBase):
             try:
                 await page.locator(
                     "xpath=/html/body/div[1]/section/div[2]/div/div/div[1]/div/div[1]/div[1]/div").first.wait_for(
-                    state="visible", timeout=10_000)
+                    state="visible", timeout=30_000)
                 print("Element appeared, redirecting")
             except PlaywrightTimeoutError:
                 print("Not visible after 10 seconds")
@@ -153,7 +153,7 @@ class DraftkingsAuth(AuthBase):
             try:
                 await page.locator(
                     "xpath=/html/body/div[3]/div/header/div/div[5]/div[6]/a/div/div/span[2]").first.wait_for(
-                    state="visible", timeout=15_000)
+                    state="visible", timeout=30_000)
             except PlaywrightTimeoutError:
                 print("Header element not found, stopping")
                 return None
