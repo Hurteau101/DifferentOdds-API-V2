@@ -56,7 +56,7 @@ class DraftkingsAuth(AuthBase):
                 await self.store_data(
                     key_name=f"draftking_cookie:{self._cookie_id(cookie_data)}",
                     data_to_store=cookie_data,
-                    expiration_time=120
+                    expiration_time=600
                 )
 
                 return True
