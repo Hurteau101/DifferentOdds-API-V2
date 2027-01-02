@@ -174,12 +174,12 @@ SGP_PROVIDERS = [
         },
         curl_impersonation="firefox133",
         method="POST",
-        is_active=False,
+        is_active=True,
         class_name="DraftkingsSGP",
         file_name="draftkings_sgp",
         auth_job_dict=AuthJobDict(
             job_type=RedisSelector.AUTH,
-            job_active=False,
+            job_active=False, # Keep this as false for this job, as we have separate service file.
             auth_redis_key="draftkings_auth",
             base_file_path=SGPProvider.base_file_path,
             class_name="DraftkingsAuth",
@@ -237,10 +237,10 @@ SGP_PROVIDERS = [
             "selection_id": r"selection=([\w-]+)",
         },
         method="POST",
-        is_active=True,
+        is_active=False,
         mapper_job_dict=MapperJobDict(
             job_type=RedisSelector.MAPPER,
-            job_active=True,
+            job_active=False,
             requires_auth=True,
             mapper_redis_key="onyx_ids",
             base_file_path=SGPProvider.base_file_path,
@@ -254,7 +254,7 @@ SGP_PROVIDERS = [
         ),
         auth_job_dict=AuthJobDict(
             job_type=RedisSelector.AUTH,
-            job_active=True,
+            job_active=False,
             auth_redis_key="onyx_auth",
             base_file_path=SGPProvider.base_file_path,
             class_name="OnyxAuth",
