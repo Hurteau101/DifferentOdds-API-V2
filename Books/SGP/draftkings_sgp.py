@@ -86,7 +86,7 @@ class DraftkingsSGP(SGPBookBase):
 
             number_of_selections = len(api_data.get("selections", []))
             if number_of_selections != length_of_bet:
-                return None
+                continue
 
             sgp_odds = next((
                 bet.get("displayOdds", '')

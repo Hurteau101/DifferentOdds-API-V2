@@ -101,6 +101,26 @@ class DraftkingsAuth(AuthBase):
 
         return None
 
+    async def refresh_page(self, page):
+        header = page.locator(
+            "xpath=/html/body/div[3]/div/header/div/div[5]/div[6]/a/div/div/span[2]"
+        ).first
+
+        for attempt in range(1, 4):
+            try:
+                await page.reload(wait_until="domcontentloaded", timeout=45_000)
+                await header.wait_for(state="visible", timeout=30_000)
+                return True
+            except PlaywrightTimeoutError as e:
+                print(f"Refresh attempt {attempt} failed at {page.url}: {e}")
+                try:
+                    await page.screenshot(path=f"refresh_fail_{attempt}.png", timeout=10_000)
+                except Exception as screenshot_error:
+                    print(f"Screenshot failed: {screenshot_error}")
+                await asyncio.sleep(10 * attempt)
+
+        return False
+
     async def browser_runner(self, browser, proxy, url):
         creds, server = proxy.split("@")
         user, pw = creds.split(":")
@@ -176,8 +196,12 @@ class DraftkingsAuth(AuthBase):
                     self.one_cookie_found = True
                     cookie_count += 1
 
-                    await page.reload()
-                    await asyncio.sleep(0.5)
+                    if not await self.refresh_page(page):
+                        print("Refresh failed, need a new page or login")
+                        return None
+
+                    # await page.reload()
+                    # await asyncio.sleep(0.5)
             except Exception as e:
                 print(f"Exception Happened {e}")
                 return None
