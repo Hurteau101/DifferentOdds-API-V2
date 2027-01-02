@@ -72,17 +72,13 @@ class DraftkingsSGP(SGPBookBase):
                 return_failed_status=True,
             )
 
-            if not api_data:
-                return None
-
-
             if api_data.get("status_code") == 403:
                 cookie["cooldown_until"] = time.time() + 1800
                 await self.auth_redis_manager.redis_client.set(key, json.dumps(cookie), keepttl=True)
                 continue
 
             if not api_data:
-                return None
+                continue
 
             number_of_selections = len(api_data.get("selections", []))
             if number_of_selections != length_of_bet:
@@ -99,6 +95,7 @@ class DraftkingsSGP(SGPBookBase):
                     american_odds=str(sgp_odds).replace("−", "-"),
                     decimal_odds=None
                 )
+
 
             # if api_data and isinstance(api_data, dict):
             #     if not api_data.get("combinabilityRestrictions"):
