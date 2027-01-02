@@ -25,7 +25,7 @@ class DraftkingsSGP(SGPBookBase):
 
         for key in keys:
             cookie = await self.auth_redis_manager.get_data(key)
-            print(cookie)
+
             if not cookie:
                 continue
 

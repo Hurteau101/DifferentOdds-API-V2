@@ -121,7 +121,10 @@ class DraftkingsAuth(AuthBase):
             try:
                 await page.get_by_text("Verify it").first.wait_for(state="visible", timeout=5_000)
             except PlaywrightTimeoutError:
+                print("No verification page, stopping")
                 return None
+
+            print("Verification page appeared")
 
             await page.locator(
                 "xpath=/html/body/div[1]/section/div[2]/div/div/div/div/div/div/div[3]/button/div/div/div/div[1]").first.click(
@@ -140,7 +143,9 @@ class DraftkingsAuth(AuthBase):
                 await page.locator(
                     "xpath=/html/body/div[1]/section/div[2]/div/div/div[1]/div/div[1]/div[1]/div").first.wait_for(
                     state="visible", timeout=10_000)
+                print("Element appeared, redirecting")
             except PlaywrightTimeoutError:
+                print("Not visible after 10 seconds")
                 return None
 
             await page.goto("https://sportsbook.draftkings.com/", timeout=30_000)
@@ -150,7 +155,10 @@ class DraftkingsAuth(AuthBase):
                     "xpath=/html/body/div[3]/div/header/div/div[5]/div[6]/a/div/div/span[2]").first.wait_for(
                     state="visible", timeout=15_000)
             except PlaywrightTimeoutError:
+                print("Header element not found, stopping")
                 return None
+
+            print("Header element is visible, logged in")
 
             try:
                 cookie_count = 0
@@ -170,7 +178,8 @@ class DraftkingsAuth(AuthBase):
 
                     await page.reload()
                     await asyncio.sleep(0.5)
-            except Exception:
+            except Exception as e:
+                print(f"Exception Happened {e}")
                 return None
 
         except Exception as e:
