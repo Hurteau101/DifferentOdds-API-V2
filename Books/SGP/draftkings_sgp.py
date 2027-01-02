@@ -1,5 +1,6 @@
 import asyncio
 import json
+import random
 import time
 
 from curl_cffi import AsyncSession as CurlAsyncSession
@@ -20,8 +21,11 @@ class DraftkingsSGP(SGPBookBase):
 
         keys = await self.auth_redis_manager.redis_client.keys("draftking_cookie:*")
 
+        random.shuffle(keys)
+
         for key in keys:
             cookie = await self.auth_redis_manager.get_data(key)
+            print(cookie)
             if not cookie:
                 continue
 
@@ -71,25 +75,50 @@ class DraftkingsSGP(SGPBookBase):
             if not api_data:
                 return None
 
+
             if api_data.get("status_code") == 403:
                 cookie["cooldown_until"] = time.time() + 1800
                 await self.auth_redis_manager.redis_client.set(key, json.dumps(cookie), keepttl=True)
                 continue
 
-            if api_data and isinstance(api_data, dict):
-                if not api_data.get("combinabilityRestrictions"):
-                    sgp_odds_list = api_data.get("bets", [])
-
-                    if isinstance(sgp_odds_list, list):
-                        sgp_bet = next((bet for bet in sgp_odds_list if len(bet.get("selectionsMapped")) == length_of_bet), None)
-
-                        if sgp_bet:
-                            return DraftkingsSGP.return_odds(
-                                american_odds=str(sgp_bet.get("displayOdds")).replace("−", "-"),
-                                decimal_odds=None
-                            )
-
+            if not api_data:
                 return None
+
+            number_of_selections = len(api_data.get("selections", []))
+            if number_of_selections != length_of_bet:
+                return None
+
+            sgp_odds = next((
+                bet.get("displayOdds", '')
+                for bet in api_data.get("bets", [])
+                if bet.get("type") == "YourBet"
+            ), None)
+
+            if sgp_odds:
+                return DraftkingsSGP.return_odds(
+                    american_odds=str(sgp_odds).replace("−", "-"),
+                    decimal_odds=None
+                )
+
+            # if api_data and isinstance(api_data, dict):
+            #     if not api_data.get("combinabilityRestrictions"):
+            #         sgp_odds_list = api_data.get("bets", [])
+            #
+            #         if isinstance(sgp_odds_list, list):
+            #             sgp_bet = next((bet for bet in sgp_odds_list if len(bet.get("selectionsMapped")) == length_of_bet), None)
+            #
+            #             odds = sgp_bet.get("displayOdds")
+            #
+            #             if not odds:
+            #                 return None
+            #
+            #             if sgp_bet:
+            #                 return DraftkingsSGP.return_odds(
+            #                     american_odds=str(odds).replace("−", "-"),
+            #                     decimal_odds=None
+            #                 )
+            #
+            #     return None
 
         return None
 
@@ -99,8 +128,8 @@ if __name__ == "__main__":
             sgp_data = {
                 'book_name': 'draftkings',
                 'links': [
-                     "https://sportsbook.draftkings.com/event/uta-jazz-%2540-por-trail-blazers/35122503?outcomes=0QA394849085%232391783755_13L42648Q1-1691304831Q20",
-                    "https://sportsbook.draftkings.com/event/uta-jazz-%2540-por-trail-blazers/35122503?outcomes=0QA394849672%232392145558_13L42648Q1-278668562Q20",
+                    "https://sportsbook.draftkings.com/event/ny-knicks-%2540-den-nuggets/35281194?outcomes=0QA401304772%232423471114_13L42648Q1-1659398539Q20",
+                    "https://sportsbook.draftkings.com/event/ny-knicks-%2540-den-nuggets/35281194?outcomes=0HC87890340N950_3"
                 ]
             }
 
